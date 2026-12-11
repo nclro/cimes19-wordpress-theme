@@ -11,8 +11,8 @@ thème et l'extension ». Ici :
   11/12/2026) : `functions.php` y charge un nouveau fichier, `inc/annonces-forum.php`, qui fait toutes les heures des
   annonces du forum FSGT des articles brouillons. C'est une fonction, pas de l'apparence : elle se reprend dans
   l'extension Cimes 19, depuis le dépôt `cimes19-wordpress`. Rien à rejouer ici ;
-- après la première installation à la main, essayer une mise à jour depuis GitHub (une 1.0.1, par exemple), puis
-  décider d'activer ou non les mises à jour automatiques du thème (Apparence > Thèmes > Cimes 19) ;
+- la mise à jour depuis GitHub marche : la 1.1.0 a été installée ainsi sur le site le 11/12/2026. Reste à décider
+  d'activer ou non les mises à jour automatiques du thème (Apparence > Thèmes > Cimes 19) ;
 - activer la double authentification sur le compte GitHub `nclro`, s'il ne l'a pas : qui contrôle ce compte peut
   installer du code sur le site.
 
