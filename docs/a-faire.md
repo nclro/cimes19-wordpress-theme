@@ -7,9 +7,10 @@ Cimes 19, de ce dépôt-là. Les étapes communes aux deux (test dans la copie l
 sur le site, page « README : notes techniques ») sont dans `../cimes19-wordpress/docs/a-faire.md`, « Séparer le
 thème et l'extension ». Ici :
 
-- cloner `nclro/cimes19-wordpress-theme` (public) à côté de `cimes19-wordpress` sur le poste Linux ;
-- si le commit d'`annonces-forum` (dépôt `cimes19-wordpress`, poste Linux) touche `cimes-19/`, le rejouer ici : les
-  chemins sont les mêmes (`git format-patch -1 906ee20` là-bas, `git am --include='cimes-19/*'` ici) ;
+- le commit d'`annonces-forum` (`906ee20`, dépôt `cimes19-wordpress`, poste Linux) touche bien `cimes-19/` (vu le
+  11/12/2026) : `functions.php` y charge un nouveau fichier, `inc/annonces-forum.php`, qui fait toutes les heures des
+  annonces du forum FSGT des articles brouillons. C'est une fonction, pas de l'apparence : elle se reprend dans
+  l'extension Cimes 19, depuis le dépôt `cimes19-wordpress`. Rien à rejouer ici ;
 - après la première installation à la main, essayer une mise à jour depuis GitHub (une 1.0.1, par exemple), puis
   décider d'activer ou non les mises à jour automatiques du thème (Apparence > Thèmes > Cimes 19) ;
 - activer la double authentification sur le compte GitHub `nclro`, s'il ne l'a pas : qui contrôle ce compte peut
