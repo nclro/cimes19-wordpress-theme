@@ -1,7 +1,7 @@
 === Cimes 19 ===
 Thème enfant de Twenty Twenty-Five pour le site du club Cimes 19 (cimes19.fr).
 Requires at least: 6.7
-Version: 1.0.0
+Version: 1.1.0
 License: GPLv3 or later
 
 Ce thème porte l'apparence du site. Ce que fait le site (correctifs de l'agenda Event Post, pastilles d'Actus & sorties,
@@ -50,6 +50,10 @@ signale. Le thème met en forme ce que l'extension affiche (style.css sections 7
 * Calendrier de la grimpe (page d'adresse calendrier-des-referents) : fait par l'extension Cimes 19, à
   partir du groupe de classe « c19-calendrier » de la page ; mis en forme par style.css section 9 (couleur de chaque
   mur : classe c19-cal__lieu--<cle>, cle : celle du lieu dans LIEUX, en tête du script de l'extension).
+* Topo des voies (page « Le topo », extension quickdrawn) : couleurs du thème et écart des traits des voies sur le
+  plan, donnés à l'extension (variables --quickdrawn-…), et allure de l'ancienne extension Cimes 19 – Voies :
+  style.css section 10. Après une mise à jour de l'extension, vérifier la page Le topo (ses classes quickdrawn-…
+  peuvent changer).
 * Tout le reste du style (encadrés, cartes, agenda Event Post) : style.css.
 * Logo : assets/images/logo-cimes19.png (330 px de large, fourni avec le thème, indépendant de la Médiathèque).
 * functions.php : chargement de style.css et du script du carrousel de l'accueil (assets/js/carrousel.js, seulement

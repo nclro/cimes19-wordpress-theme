@@ -2,7 +2,7 @@
 Theme Name: Cimes 19
 Template: twentytwentyfive
 Description: Thème du club Cimes 19 (cimes19.fr), enfant de Twenty Twenty-Five. Reprend l'apparence du thème « cimes » : menu noir, orange, Lato, titres à trait orange, cartes d'articles, agenda Event Post.
-Version: 1.0.0
+Version: 1.1.0
 Requires at least: 6.7
 Requires PHP: 7.4
 Text Domain: cimes-19
@@ -23,6 +23,7 @@ Update URI: https://github.com/nclro/cimes19-wordpress-theme
    4. Blocs de page           8. Agenda (Event Post)
       (dont l'en-tête photo : composition « Bandeau », classe c19-entete)
                               9. Calendrier de la grimpe
+                              10. Topo des voies (extension quickdrawn)
 
    Le contenu des pages et articles est dans .wp-block-post-content (bloc « Contenu »).
    ========================================================== */
@@ -1798,4 +1799,217 @@ main .date,
 }
 .c19-cal__passes .c19-cal__creneau {
   opacity: .75;
+}
+
+
+/* ==========================================================
+   10. TOPO DES VOIES (extension quickdrawn, page « Le topo »)
+   Plan cliquable, filtres et tableau des voies. L'extension prend ses couleurs dans ses variables --quickdrawn-… :
+   elles reçoivent ici celles du thème (section 1). Le reste redonne au topo l'allure de l'ancienne extension
+   Cimes 19 – Voies : tailles fixes, titres en petites majuscules, cotations sur les couleurs de la voie, consignes
+   en pastilles. Le style de l'extension (son blocks/view.css) est chargé avant style.css : à poids égal, ces règles
+   passent devant les siennes. Les classes quickdrawn-… peuvent changer avec une nouvelle version de l'extension :
+   après une mise à jour, vérifier la page Le topo.
+   ========================================================== */
+:root {
+  --quickdrawn-text: var(--c19-texte);
+  --quickdrawn-muted: var(--c19-gris);
+  --quickdrawn-accent: var(--c19-accent);
+  --quickdrawn-link: var(--c19-lien);
+  --quickdrawn-dark: var(--c19-sombre);
+  --quickdrawn-surface: var(--c19-fond-doux);
+  --quickdrawn-border: var(--c19-bordure);
+  --quickdrawn-highlight: var(--c19-creme);
+  --quickdrawn-background: #fff;
+  --quickdrawn-trait-gap: 0.2;          /* traits des voies espacés comme dans l'ancienne extension */
+}
+
+/* Infobulle du plan */
+.quickdrawn-tip {
+  font-size: 14px;
+}
+.quickdrawn-tip b {
+  font-size: 15px;
+}
+
+/* Titre de la fiche sous le plan (« Ligne 12 ») : un h3 dans le contenu de la page, sans les marges ni les traits
+   des titres (section 3), qui le décaleraient des consignes posées à côté */
+.wp-block-post-content .quickdrawn-sheet__title {
+  margin: 0 !important;
+  padding-bottom: 0 !important;
+  font-size: 22px;
+}
+.wp-block-post-content .quickdrawn-sheet__title::before,
+.wp-block-post-content .quickdrawn-sheet__title::after {
+  content: none;
+}
+
+/* Cartes sous le plan : la cotation dans un carré blanc, une barre des couleurs de la voie, un fond teinté ;
+   assez étroites pour que trois cartes et le bouton tiennent sur une rangée de 970 px */
+.quickdrawn-sheet__cards {
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+}
+.quickdrawn-card {
+  grid-template-columns: minmax(64px, auto) 14px 1fr auto;  /* la cotation d'une grande voie, « 5c → 6b+ », passe sur deux lignes */
+  align-items: stretch;
+  gap: 0;
+  min-height: 74px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: color-mix(in srgb, var(--quickdrawn-route) 30%, #fff);
+}
+.quickdrawn-card__colours {
+  order: 0;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  box-shadow: none;
+}
+.quickdrawn-card__grade {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  background: #fff;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.1;
+  text-align: center;
+  white-space: normal;
+}
+.quickdrawn-card__text {
+  align-self: center;
+  min-width: auto;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+.quickdrawn-card__text .quickdrawn-name {
+  font-size: 15px;
+}
+/* détails (couleur, date) et longueurs : couleur du texte, le gris se lirait mal sur le fond d'une voie foncée */
+.quickdrawn-card__text small,
+.quickdrawn-card__pitches {
+  color: var(--quickdrawn-text);
+}
+.quickdrawn-card .quickdrawn-profile {
+  align-self: center;
+  padding: 0 10px;
+}
+.quickdrawn-name {
+  font-style: italic;
+}
+
+/* Consignes : en pastilles */
+.quickdrawn-instructions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.quickdrawn-instruction {
+  padding: 1px 6px;
+  font-style: normal;
+  border-radius: 3px;
+  background: var(--quickdrawn-highlight);
+  color: var(--quickdrawn-link);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Titres des filtres et du tableau : en petites majuscules */
+.quickdrawn-filter__label,
+.quickdrawn-table th {
+  color: var(--quickdrawn-muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.quickdrawn-filter__value {
+  color: var(--quickdrawn-text);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.quickdrawn-button,
+.quickdrawn-count,
+.quickdrawn-selection,
+.quickdrawn-tools {
+  font-size: 15px;
+}
+.quickdrawn-count {
+  color: var(--quickdrawn-muted);
+}
+.quickdrawn-chip {
+  font-size: 14px;
+}
+.quickdrawn-chip[aria-pressed="true"] {
+  font-weight: 700;
+}
+.quickdrawn-chip[aria-pressed="true"] .quickdrawn-chip__count {
+  color: var(--quickdrawn-link);
+}
+.quickdrawn-chip__count {
+  color: var(--quickdrawn-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.quickdrawn-slider__mark {
+  color: var(--quickdrawn-muted);
+  font-size: 11px;
+}
+.quickdrawn-slider__mark--named {
+  font-weight: 700;
+}
+
+/* Tableau : cotation sur les couleurs de la voie */
+.quickdrawn-table {
+  font-size: 16px;
+}
+.quickdrawn-table__line button {
+  font-weight: 700;
+}
+.quickdrawn-table__grade {
+  font-size: 18px;
+  font-weight: 700;
+}
+.quickdrawn-table__date {
+  color: var(--quickdrawn-muted);
+}
+.quickdrawn-grade {
+  align-items: stretch;
+  gap: 8px;
+  min-width: 3.6em;
+  padding-right: 10px;
+  border-radius: 0 4px 4px 0;
+  background: color-mix(in srgb, var(--quickdrawn-route) 32%, #fff);
+  line-height: 1.6;
+}
+.quickdrawn-grade__colours {
+  width: 7px;
+  height: auto;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .2);
+}
+.quickdrawn-table small {
+  font-size: 14px;
+}
+/* le nom de la couleur sous la cotation : caché à l'écran, lu par les lecteurs d'écran seulement */
+.quickdrawn-table__grade small {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Champs de recherche et listes sur fond blanc ; dessins de profil toujours foncés, même sur une pastille survolée
+   ou choisie */
+:is(.quickdrawn-filters, .quickdrawn-tools) :is(input[type="search"], select) {
+  background: var(--quickdrawn-background);
+  color: inherit;
+}
+.quickdrawn-profile__drawing {
+  stroke: var(--quickdrawn-dark);
 }

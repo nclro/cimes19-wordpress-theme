@@ -29,7 +29,7 @@ Chaque nouvelle version, sur une branche dédiée (depuis `main`) :
 
 Thème bloc **enfant de Twenty Twenty-Five** (WP ≥ 6.7, PHP ≥ 7.4). Il reproduit l'apparence de l'ancien thème classique `cimes` : menu noir, orange, police Lato, titres à trait orange. `readme.txt` décrit « où modifier quoi » et doit rester à jour.
 
-- **Répartition du style :** `theme.json` porte palette, typo, liens et boutons ; `style.css` (sommaire en tête, 9 sections) ne contient que ce que `theme.json` ne sait pas faire. Les réglages faits dans Apparence > Éditeur > Styles passent devant `theme.json`. `style.css` est aussi chargé dans l'éditeur (`add_editor_style`).
+- **Répartition du style :** `theme.json` porte palette, typo, liens et boutons ; `style.css` (sommaire en tête, 10 sections) ne contient que ce que `theme.json` ne sait pas faire. Les réglages faits dans Apparence > Éditeur > Styles passent devant `theme.json`. `style.css` est aussi chargé dans l'éditeur (`add_editor_style`).
 - **Préfixe `c19-`** pour toutes les classes du thème (`c19-carte`, `c19-grille`, `c19-entete`, `c19-rubrique`…).
 - **Carte d'article unique :** `inc/carte-article.php` renvoie un balisage de blocs (post-template + pagination + aucun résultat) inclus par les compositions `patterns/liste-actu.php` et `patterns/liste-articles.php`. C'est le seul endroit à modifier pour changer la carte des listes. L'accueil (`templates/front-page.html`) a ses propres grilles : carrousel « A la une » (`assets/js/carrousel.js`, chargé seulement sur l'accueil), « Dernières actus », bande « Les sorties » (`patterns/bouton-sorties.php`), et les parties `parts/en-quelques-mots.html` et `parts/on-grimpe-ici.html`.
 - **Identifier par l'adresse (slug), jamais par l'ID**, pour survivre à une recréation de contenu ou à une copie de test :
@@ -52,6 +52,8 @@ Le thème et l'extension ne s'appellent pas l'un l'autre : ils se retrouvent par
 - sans l'extension (constante `CIMES_19_EXTENSION` absente), `functions.php` affiche un avertissement dans l'administration.
 
 L'extension **Cimes 19 – Voies** (page « Le topo », code dans `../wp-quickdrawn/`) attend du thème l'adresse `/le-mur/le-topo/` et ses ancres `#ligne-N`, visée par le lien « Le topo → » de l'accueil, et les variables `--c19-*` de `style.css`, que son style lit (avec une palette de repli).
+
+L'extension **quickdrawn** (même dépôt `../wp-quickdrawn/`, appelée à remplacer Cimes 19 – Voies sur la page « Le topo ») est mise en forme par `style.css` section 10 : ses variables `--quickdrawn-*` y reçoivent les couleurs `--c19-*` et l'écart des traits des voies sur le plan (`--quickdrawn-trait-gap`), et ses classes `quickdrawn-…` l'allure de l'ancienne extension. Son style (`blocks/view.css`, chargé seulement sur les pages qui ont un de ses blocs) est chargé avant `style.css` : les règles du thème l'emportent à poids égal. Ses classes peuvent changer d'une version à l'autre : vérifier la page Le topo après chaque mise à jour.
 
 Extensions actives sur le site, à prendre en compte dans le style : WP Discourse, Event Post (agenda, section 8 de `style.css`), Cimes 19 – Voies, Newsletter, Jetpack, WP Fastest Cache, UpdraftPlus. Easy Table of Contents, désactivée le 01/12/2026 mais gardée installée : son style `#ez-toc-container` reste dans la section 4 de `style.css`. Bilan des extensions : `../cimes19-wordpress/docs/analyse.md`, section 5.
 
