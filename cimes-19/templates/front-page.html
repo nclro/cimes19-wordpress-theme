@@ -1,0 +1,82 @@
+<!-- wp:template-part {"slug":"header","tagName":"header"} /-->
+
+<!-- wp:group {"tagName":"main","className":"c19-main","layout":{"type":"constrained"}} -->
+<main class="wp-block-group c19-main">
+	<!-- wp:heading {"level":1,"className":"screen-reader-text"} -->
+	<h1 class="wp-block-heading screen-reader-text">Cimes 19, club d'escalade FSGT du 19<sup>e</sup> arrondissement de Paris</h1>
+	<!-- /wp:heading -->
+	<!-- wp:pattern {"slug":"cimes-19/logo"} /-->
+	<!-- wp:post-content {"layout":{"type":"default"}} /-->
+	<!-- wp:columns {"align":"wide","className":"c19-accueil"} -->
+	<div class="wp-block-columns alignwide c19-accueil">
+		<!-- wp:column -->
+		<div class="wp-block-column">
+			<!-- wp:heading {"className":"c19-rubrique"} -->
+			<h2 class="wp-block-heading c19-rubrique">A la une</h2>
+			<!-- /wp:heading -->
+			<!-- wp:query {"queryId":1,"query":{"perPage":3,"pages":0,"offset":0,"postType":"post","order":"desc","orderBy":"date","author":"","search":"","exclude":[],"sticky":"","inherit":false,"c19Categorie":"a-la-une"}} -->
+			<div class="wp-block-query">
+				<!-- wp:post-template {"className":"c19-carrousel"} -->
+					<!-- wp:post-featured-image {"isLink":true,"height":"260px","sizeSlug":"large","className":"c19-une-image"} /-->
+					<!-- wp:post-date /-->
+					<!-- wp:post-title {"level":3,"isLink":true} /-->
+					<!-- wp:post-excerpt {"excerptLength":20} /-->
+				<!-- /wp:post-template -->
+			</div>
+			<!-- /wp:query -->
+		</div>
+		<!-- /wp:column -->
+		<!-- wp:column -->
+		<div class="wp-block-column">
+			<!-- wp:heading {"className":"c19-rubrique"} -->
+			<h2 class="wp-block-heading c19-rubrique">Dernières actus</h2>
+			<!-- /wp:heading -->
+			<!-- wp:query {"queryId":2,"query":{"perPage":4,"pages":0,"offset":0,"postType":"post","order":"desc","orderBy":"date","author":"","search":"","exclude":[],"sticky":"","inherit":false,"c19SansDoublon":true}} -->
+			<div class="wp-block-query">
+				<!-- wp:post-template {"className":"c19-liste-courte"} -->
+					<!-- wp:group {"className":"c19-mini"} -->
+					<div class="wp-block-group c19-mini">
+						<!-- wp:post-featured-image {"isLink":true,"height":"72px","sizeSlug":"medium"} /-->
+						<!-- wp:group {"className":"c19-mini__texte"} -->
+						<div class="wp-block-group c19-mini__texte">
+							<!-- wp:post-date /-->
+							<!-- wp:post-title {"level":3,"isLink":true} /-->
+						</div>
+						<!-- /wp:group -->
+					</div>
+					<!-- /wp:group -->
+				<!-- /wp:post-template -->
+			</div>
+			<!-- /wp:query -->
+			<!-- wp:pattern {"slug":"cimes-19/bouton-actu"} /-->
+		</div>
+		<!-- /wp:column -->
+	</div>
+	<!-- /wp:columns -->
+	<!-- wp:template-part {"slug":"on-grimpe-ici","tagName":"section","align":"full","className":"c19-ici"} /-->
+	<!-- wp:template-part {"slug":"en-quelques-mots","tagName":"section","align":"full","className":"c19-mots"} /-->
+	<!-- wp:group {"tagName":"section","align":"full","className":"c19-sorties","layout":{"type":"default"}} -->
+	<section class="wp-block-group alignfull c19-sorties">
+		<!-- wp:group {"align":"wide","layout":{"type":"default"}} -->
+		<div class="wp-block-group alignwide">
+			<!-- wp:heading {"className":"c19-rubrique"} -->
+			<h2 class="wp-block-heading c19-rubrique">Les sorties</h2>
+			<!-- /wp:heading -->
+			<!-- wp:query {"queryId":5,"query":{"perPage":4,"pages":0,"offset":0,"postType":"post","order":"desc","orderBy":"date","author":"","search":"","exclude":[],"sticky":"","inherit":false,"c19Categorie":"sortie","c19SansDoublon":true}} -->
+			<div class="wp-block-query">
+				<!-- wp:post-template {"className":"c19-sorties__liste"} -->
+					<!-- wp:post-featured-image {"isLink":true,"height":"150px","sizeSlug":"medium_large","className":"c19-sortie-image"} /-->
+					<!-- wp:post-date /-->
+					<!-- wp:post-title {"level":3,"isLink":true} /-->
+				<!-- /wp:post-template -->
+			</div>
+			<!-- /wp:query -->
+			<!-- wp:pattern {"slug":"cimes-19/bouton-sorties"} /-->
+		</div>
+		<!-- /wp:group -->
+	</section>
+	<!-- /wp:group -->
+</main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->

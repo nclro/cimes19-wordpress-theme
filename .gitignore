@@ -1,0 +1,8 @@
+# Dossiers de la racine dont le nom commence par « _ » : travail local, jamais dans git
+/_*/
+# Fichiers de sauvegarde d'éditeur
+*~
+# Réglages d'IntelliJ (propres à chaque ordinateur)
+/.idea/
+# Instructions privées ou propres à cette machine pour Claude Code
+/CLAUDE.local.md

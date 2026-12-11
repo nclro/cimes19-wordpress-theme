@@ -1,0 +1,46 @@
+name: CI
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  # Zip identique au dossier, même version dans style.css et readme.txt, PHP et theme.json valides (local/verifier.sh).
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: sh local/verifier.sh
+
+  # Une étiquette vX.Y.Z sur main : une version GitHub (release) avec cimes-19-theme.zip, que le site propose ensuite
+  # en mise à jour (cimes-19/inc/mises-a-jour.php), et dans ses notes les versions de WordPress et de PHP demandées.
+  publier:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: verifier
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::L'étiquette $TAG n'est pas sur main."
+            exit 1
+          fi
+          version=$(sed -n 's/^Version: *//p' cimes-19/style.css)
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::L'étiquette $TAG n'est pas la version écrite dans le thème, $version."
+            exit 1
+          fi
+          {
+            echo "Thème Cimes 19 $version : proposé en mise à jour sur le site, ou cimes-19-theme.zip à téléverser dans WordPress."
+            echo
+            grep -E '^Requires (at least|PHP): ' cimes-19/style.css
+          } > notes.md
+          gh release create "$TAG" cimes-19-theme.zip --title "$version" --notes-file notes.md

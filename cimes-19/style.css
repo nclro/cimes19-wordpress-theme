@@ -1,0 +1,1801 @@
+/*
+Theme Name: Cimes 19
+Template: twentytwentyfive
+Description: Thème du club Cimes 19 (cimes19.fr), enfant de Twenty Twenty-Five. Reprend l'apparence du thème « cimes » : menu noir, orange, Lato, titres à trait orange, cartes d'articles, agenda Event Post.
+Version: 1.0.0
+Requires at least: 6.7
+Requires PHP: 7.4
+Text Domain: cimes-19
+License: GNU General Public License v3 or later
+License URI: https://www.gnu.org/licenses/gpl-3.0.html
+Update URI: https://github.com/nclro/cimes19-wordpress-theme
+*/
+
+/* ==========================================================
+   Cimes 19 - CSS du thème
+   Couleurs, polices, tailles des titres, liens et boutons : theme.json
+   (modifiables dans Apparence > Éditeur > Styles). Ici : ce que theme.json ne sait pas faire.
+
+   Sommaire :
+   1. Couleurs (raccourcis)   5. Menu et pied de page
+   2. Général                 6. Accueil
+   3. Titres                  7. Listes d'articles (Actus & sorties, catégories, recherche)
+   4. Blocs de page           8. Agenda (Event Post)
+      (dont l'en-tête photo : composition « Bandeau », classe c19-entete)
+                              9. Calendrier de la grimpe
+
+   Le contenu des pages et articles est dans .wp-block-post-content (bloc « Contenu »).
+   ========================================================== */
+
+
+/* ==========================================================
+   1. COULEURS : raccourcis vers la palette de theme.json
+   ========================================================== */
+:root {
+  --c19-texte: var(--wp--preset--color--contrast);
+  --c19-gris: var(--wp--preset--color--accent-4);
+  --c19-fond-doux: var(--wp--preset--color--accent-5);
+  --c19-bordure: var(--wp--preset--color--accent-6);
+  --c19-lien: var(--wp--preset--color--accent-1);
+  --c19-lien-fonce: var(--wp--preset--color--lien-fonce);
+  --c19-creme: var(--wp--preset--color--creme);
+  --c19-sombre: var(--wp--preset--color--accent-3);
+  --c19-accent: var(--wp--preset--color--accent-2);       /* trait épais sous les titres */
+  --c19-menu-survol: var(--wp--preset--color--accent-2);  /* texte du menu au survol, sur fond noir */
+  --c19-vert: #2e8b57;        /* « Sorties » dans l'agenda (section 8), créneau avec référent (section 9) */
+  --c19-vert-fonce: #237047;  /* le même vert, plus foncé pour du texte */
+  --c19-bleu: #1769c2;        /* « Vie du club » dans l'agenda (section 8), mur des Lilas (section 9) */
+  --c19-colonne: var(--wp--style--global--content-size, 970px);
+}
+/* sur body : WordPress n'y définit la marge latérale de la page (--wp--style--root--padding-left) que là */
+body {
+  --c19-marge: var(--wp--style--root--padding-left, 30px);
+}
+
+
+/* ==========================================================
+   2. GÉNÉRAL
+   ========================================================== */
+
+/* en-tête, page et pied collés : pas d'espace entre les grands blocs de la page */
+.wp-site-blocks > * + * {
+  margin-block-start: 0;
+}
+/* zone centrale de chaque modèle (accueil, pages, articles, listes) */
+.c19-main {
+  padding-top: 40px;
+  padding-bottom: 70px;
+}
+
+.wp-block-post-content {
+  overflow-wrap: break-word;            /* longues adresses web ou e-mail : ne dépassent pas sur mobile */
+  container-type: inline-size;          /* sert d'étalon à l'unité cqw du trait gris sous les titres */
+}
+
+/* Mobile : rien ne doit dépasser la largeur de l'écran, sinon la page défile de côté */
+.wp-block-post-content img,
+.wp-block-post-content iframe,
+.wp-block-post-content video,
+.wp-block-post-content figure {
+  max-width: 100% !important;
+}
+/* les tableaux larges défilent dans leur cadre */
+.wp-block-post-content figure.wp-block-table {
+  overflow-x: auto;
+}
+.wp-block-post-content table:not(figure > table):not(.event-post-calendar-table) {
+  display: block;                       /* anciens tableaux sans figure */
+  max-width: 100%;
+  overflow-x: auto;
+}
+/* filet de sécurité : coupe ce qui dépasse encore, sans bloquer le défilement vertical */
+html,
+body {
+  overflow-x: clip;
+}
+/* lien vers une ancre (#titre) : le titre visé s'arrête sous le menu collant, pas dessous */
+html {
+  scroll-padding-top: calc(var(--wp-admin--admin-bar--height, 0px) + 64px);
+}
+
+/* titres cliquables : même couleur que les autres titres, orange au survol */
+:is(h1, h2, h3, h4, h5, h6) a {
+  color: inherit;
+}
+:is(h1, h2, h3, h4, h5, h6) a:hover {
+  color: var(--c19-lien);
+  text-decoration: none;
+}
+
+/* Liens du contenu : toujours orange. !important : passe devant les couleurs choisies à la main
+   dans l'éditeur (anciens liens bleu vif, ex. « Grimper chez les voisins ») */
+.wp-block-post-content a:not(.wp-element-button),
+.wp-block-post-content a:not(.wp-element-button) strong {
+  color: var(--c19-lien) !important;
+}
+/* … sauf les liens des titres, et les icônes de réseaux sociaux (blanc sur la couleur de chaque réseau) */
+.wp-block-post-content :is(h1, h2, h3, h4, h5, h6) a:not(.wp-element-button),
+.wp-block-post-content .wp-social-link a {
+  color: inherit !important;
+}
+
+/* Boutons du contenu (bloc Bouton) : orange, coins arrondis 6px.
+   Le style par défaut des boutons est dans theme.json (Styles > Boutons) ; cette règle ne sert qu'à
+   écraser les réglages faits à la main sur un bouton. Garder les deux identiques.
+   !important : passe devant les couleurs, arrondis et marges choisis à la main dans l'éditeur
+   (bouton bleu vif du « Réseau FSGT », bouton gris du « Calendrier de la grimpe ») */
+.wp-block-post-content .wp-block-button__link {
+  background: var(--c19-lien) !important;
+  border: 2px solid var(--c19-lien) !important;
+  border-radius: 6px !important;
+  font-weight: 700;
+  padding: 10px 20px !important;
+  text-decoration: none !important;
+}
+/* « * » : texte en gras dans le bouton */
+.wp-block-post-content .wp-block-button__link,
+.wp-block-post-content .wp-block-button__link * {
+  color: #fff !important;
+}
+.wp-block-post-content .wp-block-button__link:hover {
+  background: var(--c19-lien-fonce) !important;
+  border-color: var(--c19-lien-fonce) !important;
+}
+/* Bouton « contour » : orange sur fond blanc */
+.wp-block-post-content .is-style-outline .wp-block-button__link {
+  background: transparent !important;
+}
+.wp-block-post-content .is-style-outline .wp-block-button__link,
+.wp-block-post-content .is-style-outline .wp-block-button__link * {
+  color: var(--c19-lien) !important;
+}
+.wp-block-post-content .is-style-outline .wp-block-button__link:hover {
+  background: var(--c19-creme) !important;
+}
+
+/* Dates : gris, majuscules, gras */
+main time,
+main .date,
+.wp-block-post-date {
+  background: transparent !important;
+  padding: 0 !important;
+  font-style: normal;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--c19-gris);
+  text-transform: uppercase;
+  letter-spacing: .03em;
+}
+
+
+/* ==========================================================
+   3. TITRES
+   Titre de page 36px > h2 28px > h3 22px (trait gris fin + trait orange) > h4 18px
+   ========================================================== */
+/* petites capitales : les majuscules tapées restent plus grandes
+   (titres de page, h2, accroche de l'accueil, titre des bannières, rubriques et « On grimpe ici » de l'accueil) */
+.c19-titre-page,
+.wp-block-post-content h2,
+.home .wp-block-table tr:first-child td,
+.c19-entete h1,
+.c19-rubrique,
+.c19-ici__titre {
+  font-variant: small-caps;
+  letter-spacing: .03em;
+}
+.c19-titre-page {
+  margin-top: 0;
+  margin-bottom: 30px;
+}
+/* Le titre prend la largeur de son texte : le trait épais (::after) fait toute la longueur du texte,
+   le trait gris fin (::before) garde la largeur de la colonne grâce à l'unité cqw */
+.wp-block-post-content h2,
+.wp-block-post-content h3 {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  padding-bottom: 8px !important;
+  color: var(--c19-texte) !important;   /* passe devant les couleurs choisies à la main (titres bleu vif du « Réseau FSGT ») */
+  border-bottom: none !important;       /* les traits sont dessinés par ::before et ::after */
+}
+.wp-block-post-content h2 {
+  margin: 40px 0 14px !important;
+}
+.wp-block-post-content h3 {
+  margin: 32px 0 10px !important;
+}
+/* (:is() met aussi les pseudo-titres des pages Tutos, section 4 ; il tolère :has(), qu'un
+   vieux navigateur ne comprend pas, sans faire ignorer toute la règle) */
+.wp-block-post-content h2::before,
+.wp-block-post-content h3::before,
+.wp-block-post-content h2::after,
+.wp-block-post-content h3::after,
+.c19-rubrique::before,
+.c19-rubrique::after,
+:is([class*="c19-page-formation-tutos"] .wp-block-post-content > p:has(> strong:only-child))::before,
+:is([class*="c19-page-formation-tutos"] .wp-block-post-content > p:has(> strong:only-child))::after {
+  content: "";
+  position: absolute;
+  left: 0;
+}
+.wp-block-post-content h2::before,
+.wp-block-post-content h3::before,
+.c19-rubrique::before,
+:is([class*="c19-page-formation-tutos"] .wp-block-post-content > p:has(> strong:only-child))::before {
+  bottom: 0;
+  width: 100cqw;
+  height: 1px;
+  background: var(--c19-bordure);
+}
+.wp-block-post-content h2::after,
+.wp-block-post-content h3::after,
+.c19-rubrique::after,
+:is([class*="c19-page-formation-tutos"] .wp-block-post-content > p:has(> strong:only-child))::after {
+  bottom: -1px;
+  width: 100%;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--c19-accent);
+}
+/* titres centrés ou à droite dans l'éditeur : la boîte suit l'alignement, le trait gris aussi */
+.wp-block-post-content :is(h2, h3).has-text-align-center {
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+.wp-block-post-content :is(h2, h3).has-text-align-center::before {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.wp-block-post-content :is(h2, h3).has-text-align-right {
+  margin-left: auto !important;
+}
+.wp-block-post-content :is(h2, h3).has-text-align-right::before {
+  left: auto;
+  right: 0;
+}
+/* titre dans une colonne, un groupe, un encadré… : le trait gris pleine colonne déborderait */
+.wp-block-post-content > * h2::before,
+.wp-block-post-content > * h3::before {
+  width: 100%;
+}
+/* titres vides oubliés dans l'éditeur : sinon le trait s'affiche tout seul */
+.wp-block-post-content h2:empty,
+.wp-block-post-content h3:empty,
+/* un titre tout en bas de page est un bloc oublié (souvent juste une espace) */
+.wp-block-post-content > h2:last-child,
+.wp-block-post-content > h3:last-child,
+/* … ou suivi d'un paragraphe vide (balise </p> orpheline laissée par l'ancien éditeur) ;
+   :is() : un navigateur sans :has() ignore cette ligne sans ignorer toute la règle */
+:is(.wp-block-post-content > :is(h2, h3):has(+ p:empty:last-child)) {
+  display: none !important;
+}
+.wp-block-post-content h4 {
+  margin: 24px 0 8px !important;
+}
+
+
+/* ==========================================================
+   4. BLOCS DE PAGE
+   ========================================================== */
+
+/* Table des matières (extension Easy Table of Contents) */
+#ez-toc-container {
+  background: var(--c19-fond-doux) !important;
+  border: 1px solid var(--c19-bordure) !important;
+  border-radius: 8px !important;
+  padding: 16px 20px !important;
+}
+#ez-toc-container .ez-toc-title-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;                              /* l'icône repliable à côté du titre, pas en dessous */
+}
+#ez-toc-container .ez-toc-title {
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  color: var(--c19-texte) !important;
+}
+#ez-toc-container .ez-toc-title-toggle {
+  float: none !important;
+  margin: 0 !important;
+}
+
+/* Légende sous une image (crédit photo) : petite, grise, à droite.
+   1re ligne : image posée directement dans la page ; 2e : image dans un groupe, une colonne…
+   sauf dans une galerie, dont les légendes sont posées sur les photos */
+.wp-block-post-content > .wp-block-image > figcaption,
+.wp-block-post-content :not(.wp-block-gallery) > .wp-block-image > figcaption {
+  text-align: right;                    /* taille et couleur : theme.json (Légende) */
+  margin-top: 6px;
+}
+
+/* Liens de navigation en bas de page, en cartes cliquables.
+   Dans l'éditeur : sélectionner les paragraphes de liens > Grouper,
+   puis Avancé > Classe(s) CSS additionnelle(s) : c19-liens */
+.wp-block-post-content .c19-liens {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+  margin: 16px 0 24px;
+}
+.wp-block-post-content .c19-liens p {
+  margin: 0 !important;
+}
+.wp-block-post-content .c19-liens a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--c19-fond-doux);
+  border: 1px solid var(--c19-bordure);
+  border-radius: 8px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.wp-block-post-content .c19-liens a::after {
+  content: "→";
+}
+.wp-block-post-content .c19-liens a:hover {
+  background: var(--c19-creme);
+  border-color: var(--c19-lien);
+}
+
+/* Encadré d'info : bloc « Citation en exergue » (paragraphe > Transformer en > Citation en exergue),
+   ou n'importe quel bloc avec la classe CSS additionnelle c19-encadre.
+   Fond crème, barre orange ; autre teinte possible : sable #f3e6d3 */
+.wp-block-post-content .wp-block-pullquote,
+.wp-block-post-content .c19-encadre {
+  margin: 20px 0 !important;
+  padding: 16px 20px !important;
+  background: var(--c19-creme) !important;
+  border: none !important;
+  border-left: 4px solid var(--c19-accent) !important;
+  border-radius: 6px;
+  text-align: left !important;
+  color: var(--c19-texte) !important;
+}
+.wp-block-post-content .wp-block-pullquote blockquote {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+}
+.wp-block-post-content .wp-block-pullquote p {
+  margin: 0 0 8px !important;
+  font-size: 17px !important;
+  font-style: normal !important;
+  line-height: 1.65 !important;
+}
+.wp-block-post-content .wp-block-pullquote p:last-child,
+.wp-block-post-content .c19-encadre > :last-child {
+  margin-bottom: 0 !important;
+}
+.wp-block-post-content .wp-block-pullquote cite {
+  display: block;
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--c19-gris);
+}
+
+/* Bloc « Catégories » (liste) : une rangée de boutons arrondis au lieu d'une liste à puces */
+.wp-block-post-content ul.wp-block-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 24px !important;
+  padding: 0 !important;
+  list-style: none;
+}
+.wp-block-post-content ul.wp-block-categories li {
+  margin: 0 !important;
+  font-size: 15px;
+  color: var(--c19-gris);               /* nombre d'articles, si l'option est cochée */
+}
+.wp-block-post-content ul.wp-block-categories a {
+  display: inline-block;
+  padding: 6px 14px;
+  background: var(--c19-creme);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.wp-block-post-content ul.wp-block-categories a:hover {
+  border-color: var(--c19-accent);
+}
+/* option « Afficher la hiérarchie » : les sous-catégories suivent leur parente, en boutons aussi */
+.wp-block-post-content ul.wp-block-categories ul.children {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+/* Vidéos YouTube : pleine largeur au format 16/9 au lieu de 500 x 281 fixes */
+.wp-block-post-content .wp-block-embed.is-type-video {
+  margin: 8px 0 28px;
+}
+.wp-block-post-content .wp-block-embed.is-type-video iframe {
+  display: block;
+  width: 100%;
+  max-width: 720px !important;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+}
+
+/* Pages Tutos (adresse commençant par « formation-tutos », ex. les bases, la couenne) : les titres sont des paragraphes en gras,
+   on leur donne l'allure d'un h3.
+   shortcut: le CSS ne voit pas le texte hors du gras : « <strong>Attention :</strong> suite… »
+   prendrait aussi l'allure d'un titre ; si ça arrive, passer ces titres en vrais blocs Titre H3 */
+[class*="c19-page-formation-tutos"] .wp-block-post-content > p:has(> strong:only-child) {
+  position: relative;
+  margin: 32px 0 10px !important;
+  width: fit-content;
+  max-width: 100%;
+  padding-bottom: 8px;
+  font-size: 22px !important;
+  line-height: 1.3;
+}
+/* (leurs traits ::before / ::after sont dans la section 3, avec ceux des h2/h3) */
+/* avertissement en tête de page, en encadré discret */
+[class*="c19-page-formation-tutos"] .wp-block-post-content > p.has-small-font-size:first-child {
+  padding: 12px 16px;
+  background: var(--c19-fond-doux);
+  border: 1px solid var(--c19-bordure);
+  border-radius: 8px;
+  font-size: 15px !important;
+  color: var(--c19-gris);
+}
+
+/* En-tête photo avec le titre dessus (« bandeau ») : bloc Bannière de classe c19-entete en tout premier bloc de la
+   page, avec un paragraphe court (la rubrique) puis un Titre H1. Sur le site, c'est la composition synchronisée
+   « Bandeau » (mode d'emploi : readme.txt et page « README : notes techniques »).
+   Dans l'éditeur seulement, la composition est enveloppée d'un cadre (.wp-block-block) : d'où le 2e sélecteur
+   des règles ci-dessous, pour voir le bandeau comme sur le site. */
+
+/* le titre du modèle disparaît : le H1 de la photo le remplace, et la photo vient se coller sous le menu */
+.c19-main:has(> .wp-block-post-content > .c19-entete:first-child),
+.c19-main:has(> .wp-block-post-content > .wp-block-block:first-child > .c19-entete:first-child) {
+  padding-top: 0;
+}
+.c19-main:has(> .wp-block-post-content > .c19-entete:first-child) > .c19-titre-page,
+.c19-main:has(> .wp-block-post-content > .wp-block-block:first-child > .c19-entete:first-child) > .c19-titre-page {
+  display: none !important;
+}
+.c19-main:has(> .wp-block-post-content > .c19-entete:first-child) > .wp-block-post-content,
+.c19-main:has(> .wp-block-post-content > .wp-block-block:first-child > .c19-entete:first-child) > .wp-block-post-content {
+  margin-block-start: 0;
+}
+/* la photo sort de la colonne et prend toute la largeur de l'écran (bannière en 1er bloc seulement :
+   plus bas dans la page, c'est une bannière ordinaire) */
+.wp-block-post-content > .c19-entete:first-child,
+.wp-block-post-content > .wp-block-block:first-child > .c19-entete:first-child {
+  order: -2;                            /* article d'événement : reste au-dessus de l'encadré des dates (section 8) */
+  width: 100vw;
+  max-width: none !important;
+  margin: 0 0 40px calc(50% - 50vw) !important;
+  padding: 0 0 56px !important;         /* air sous le titre */
+}
+/* le texte reste aligné sur la colonne de la page */
+.wp-block-post-content > .c19-entete:first-child .wp-block-cover__inner-container,
+.wp-block-post-content > .wp-block-block:first-child > .c19-entete:first-child .wp-block-cover__inner-container,
+.c19-entete-modele .wp-block-cover__inner-container {
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: calc(var(--c19-colonne) + 2 * var(--c19-marge));
+  margin: 0 auto !important;
+  padding: 0 var(--c19-marge);
+}
+/* tout le texte de la bannière à gauche (WordPress centre chaque paragraphe et titre d'une bannière) */
+.c19-entete .wp-block-cover__inner-container,
+.c19-entete .wp-block-cover__inner-container > * {
+  text-align: left !important;
+}
+/* rubrique au-dessus du titre ; seulement le 1er paragraphe : une phrase sous le titre reste du texte normal */
+.c19-entete .wp-block-cover__inner-container > p:first-child,
+.c19-entete-article .wp-block-post-terms {
+  margin: 0 0 10px !important;
+  font-size: 14px !important;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--c19-accent) !important;
+}
+/* titre blanc, trait orange (petites capitales : section 3) */
+.c19-entete h1 {
+  display: inline-block;
+  margin: 0 !important;
+  padding-bottom: 10px;
+  border-bottom: 3px solid var(--c19-accent);
+  font-size: 48px;
+  line-height: 1.15;
+  text-indent: -.05em;                  /* la marge intérieure de la grande lettre décale le titre d'env. 3px : on le recale sur la rubrique */
+  color: #fff !important;
+}
+@media (max-width: 600px) {
+  .wp-block-post-content > .c19-entete:first-child,
+  .wp-block-post-content > .wp-block-block:first-child > .c19-entete:first-child,
+  .c19-entete-modele {
+    min-height: 280px !important;       /* passe devant la hauteur réglée dans l'éditeur */
+    padding-bottom: 32px !important;
+  }
+  .c19-entete h1 {
+    font-size: 34px;
+  }
+}
+
+/* Bandeaux des modèles (classe c19-entete-modele) :
+   - articles (single.html) : image mise en avant de l'article, catégories, titre, date ;
+     sans image (ou image trop petite, voir functions.php) : fond noir ;
+   - catégories et archives (archive.html) : même photo que le bandeau de la page Actus & sorties (functions.php),
+     rubrique, nom de la catégorie, description ;
+   - résultats de recherche (search.html) : même photo, « Recherche », mots cherchés */
+.c19-entete-modele {
+  padding: 0 0 56px !important;
+  background: var(--c19-sombre);
+}
+.c19-entete-article .wp-block-post-terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+.c19-entete-article .wp-block-post-terms a {
+  color: inherit;
+  text-decoration: none;
+}
+.c19-entete-article .wp-block-post-terms a:hover {
+  text-decoration: underline;
+}
+/* bannière d'article et cartes des listes (section 7) : catégories « Non classé » et « A la une » masquées ;
+   l'écart du flex sépare les catégories, le séparateur d'une catégorie masquée décalerait la suivante */
+:is(.c19-entete-article, .c19-carte) .wp-block-post-terms__separator,
+:is(.c19-entete-article, .c19-carte) .wp-block-post-terms a:is([href$="/non-classe/"], [href$="/a-la-une/"]) {
+  display: none;
+}
+:is(.c19-entete-article, .c19-entete-recherche) h1 {
+  font-size: 36px;                      /* titres d'articles et « Résultats de recherche pour : … » plus longs que ceux des pages */
+}
+@media (max-width: 600px) {
+  :is(.c19-entete-article, .c19-entete-recherche) h1 {
+    font-size: 26px;
+  }
+}
+.c19-entete-article .wp-block-post-date {
+  margin-top: 14px !important;
+  font-size: 15px;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+  color: rgba(255, 255, 255, .85);
+}
+/* sans image : pas de voile, le fond a la couleur du menu */
+.c19-entete-modele:not(:has(> img)) > .wp-block-cover__background {
+  opacity: 0 !important;
+}
+/* une page (Agenda, Inscription…) trouvée par la recherche : sa date de création n'apporte rien */
+.c19-liste > li.type-page .wp-block-post-date {
+  display: none;
+}
+/* page de résultats : champ pour relancer une recherche, au-dessus des cartes */
+.c19-recherche-page {
+  max-width: 520px;
+  margin-bottom: 28px !important;
+}
+
+/* description de la catégorie (Articles > Catégories > Description), sous le titre */
+.c19-entete-actu .wp-block-term-description {
+  max-width: 720px;
+  margin-top: 16px !important;
+  color: rgba(255, 255, 255, .85);
+}
+.c19-entete-actu .wp-block-term-description p {
+  margin: 0;
+}
+
+
+/* ==========================================================
+   5. MENU ET PIED DE PAGE (composants « En-tête » et « Pied de page »)
+   ========================================================== */
+
+/* barre de menu noire, qui reste en haut de l'écran pendant le défilement */
+.wp-site-blocks > header.wp-block-template-part {
+  position: sticky;
+  top: var(--wp-admin--admin-bar--height, 0px);   /* sous la barre d'administration quand on est connecté */
+  z-index: 100;
+}
+@media (max-width: 600px) {
+  /* sur téléphone, la barre d'administration n'est pas fixe : le menu colle tout en haut */
+  .wp-site-blocks > header.wp-block-template-part {
+    top: 0;
+  }
+}
+.c19-barre {
+  background: var(--c19-sombre);
+}
+.c19-menu .wp-block-navigation__container {
+  gap: 0;
+}
+/* 1er niveau : blanc, majuscules ; survol : texte orange + trait orange dessous */
+.c19-menu .wp-block-navigation__container > .wp-block-navigation-item > .wp-block-navigation-item__content {
+  padding: 12px 15px;
+  color: #fff;
+  text-transform: uppercase;
+  transition: color .15s, box-shadow .15s;
+}
+.c19-menu .wp-block-navigation__container > .wp-block-navigation-item:hover > .wp-block-navigation-item__content,
+.c19-menu .wp-block-navigation__container > .wp-block-navigation-item > .wp-block-navigation-item__content:focus {
+  color: var(--c19-menu-survol);
+  text-decoration: none;
+  box-shadow: inset 0 -3px 0 var(--c19-menu-survol);
+}
+/* flèche des sous-menus : seul moyen d'ouvrir un sous-menu au clavier et au toucher (tablette) ;
+   WordPress n'ouvre pas ces sous-menus quand le lien parent reçoit le focus */
+.c19-menu .wp-block-navigation__container > .wp-block-navigation-item.has-child > .wp-block-navigation-item__content {
+  padding-right: 4px;
+}
+.c19-menu .wp-block-navigation__container > .wp-block-navigation-item > .wp-block-navigation__submenu-icon {
+  margin: 0;
+  padding: 0 12px 0 2px;
+  color: #fff;
+}
+.c19-menu .wp-block-navigation__container > .wp-block-navigation-item:hover > .wp-block-navigation__submenu-icon,
+.c19-menu .wp-block-navigation__container > .wp-block-navigation-item > .wp-block-navigation__submenu-icon[aria-expanded="true"] {
+  color: var(--c19-menu-survol);
+}
+/* sous-menus : fond blanc (par défaut de WordPress), texte normal */
+.c19-menu .wp-block-navigation__submenu-container {
+  min-width: 220px !important;
+  padding: 6px 0 !important;
+  border: none !important;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .15);
+}
+.c19-menu .wp-block-navigation__submenu-container .wp-block-navigation-item__content {
+  display: block;
+  padding: 7px 18px !important;
+  color: var(--c19-texte);
+  text-transform: none;
+}
+.c19-menu .wp-block-navigation__submenu-container .wp-block-navigation-item__content:hover,
+.c19-menu .wp-block-navigation__submenu-container .wp-block-navigation-item__content:focus {
+  color: var(--c19-lien);
+  text-decoration: none;
+}
+
+/* Menu mobile : bouton « hamburger » blanc à droite, panneau noir plein écran */
+.c19-menu .wp-block-navigation__responsive-container-open {
+  color: #fff;
+  padding: 12px 0;
+}
+
+/* Recherche : loupe blanche juste après le dernier lien du menu (menu + loupe centrés ensemble) ;
+   un clic ouvre le champ sous la barre (comportement de WordPress) */
+.c19-barre__ligne {
+  gap: 10px;
+}
+@media (max-width: 599px) {
+  .c19-barre .c19-menu {
+    justify-content: flex-end;
+  }
+  .c19-barre__ligne {
+    justify-content: flex-end !important;   /* téléphone : bouton ☰ puis loupe, à droite */
+  }
+}
+.c19-recherche .wp-block-search__button {
+  padding: 6px;
+  border: none;
+  background: transparent;
+  color: #fff;
+}
+.c19-recherche .wp-block-search__button svg {
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
+}
+.c19-recherche .wp-block-search__button:is(:hover, :focus-visible) {
+  color: var(--c19-menu-survol);
+}
+/* le champ s'ouvre sous la barre, aligné sur la loupe : il ne décale ni ne cache le menu */
+.c19-recherche .wp-block-search__inside-wrapper {
+  position: relative;
+  width: auto !important;
+  border: none;
+  padding: 0;
+}
+.c19-recherche .wp-block-search__input {
+  position: absolute;
+  top: calc(100% + 11px);               /* juste sous la barre noire */
+  right: -6px;
+  z-index: 5;
+  width: min(280px, 100vw - 32px);
+  height: 40px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .35);
+  font-size: 16px;                      /* 16 px : pas de zoom automatique sur iPhone */
+}
+/* panneau noir, texte blanc (croix comprise) ; sélecteur plus précis que celui de WordPress
+   (.wp-block-navigation:not(.has-background) … :not(.disable-default-overlay) : fond blanc, même poids
+   sans .wp-site-blocks) : gagne quel que soit l'ordre de chargement des feuilles de style */
+.wp-site-blocks .c19-barre .c19-menu.wp-block-navigation .wp-block-navigation__responsive-container.is-menu-open {
+  padding: 60px 24px 24px;
+  background: var(--c19-sombre);
+  color: #fff;
+}
+.c19-menu .is-menu-open .wp-block-navigation__container {
+  gap: 0;
+  width: 100%;
+}
+/* liens alignés à gauche, comme le menu mobile actuel */
+.c19-menu .is-menu-open :is(.wp-block-navigation__responsive-container-content, .wp-block-navigation__container, .wp-block-navigation-item, .wp-block-navigation__submenu-container) {
+  align-items: flex-start !important;
+  text-align: left;
+}
+.c19-menu .is-menu-open .wp-block-navigation-item__content {
+  padding: 10px 0 !important;
+  font-size: 17px;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+.c19-menu .is-menu-open .wp-block-navigation__submenu-container {
+  padding: 0 0 0 16px !important;
+  box-shadow: none;
+}
+.c19-menu .is-menu-open .wp-block-navigation__submenu-container .wp-block-navigation-item__content {
+  font-size: 15px;
+  color: #ccc !important;
+}
+.c19-menu .is-menu-open .wp-block-navigation-item__content:hover {
+  color: var(--c19-menu-survol) !important;
+}
+
+/* Pied de page */
+.c19-pied {
+  padding-top: 40px;
+  padding-bottom: 40px;
+  background: var(--c19-sombre);
+  color: #ccc;
+  font-size: 15px;
+}
+.c19-pied p {
+  margin: 0;
+  text-align: center;
+}
+.c19-pied a {
+  color: #fff;
+}
+
+
+/* ==========================================================
+   6. ACCUEIL
+   ========================================================== */
+
+/* logo orange (fourni avec le thème : assets/images/logo-cimes19.png) */
+.c19-logo {
+  margin: 0 auto 12px !important;
+}
+.c19-logo img {
+  width: 165px;
+  height: auto;
+  aspect-ratio: 330 / 249;              /* proportions du fichier : la place est réservée avant le chargement */
+}
+
+/* Bandeau d'intro (tableau de la page d'accueil) : texte plus grand, sans rayures grises */
+.home .wp-block-table.has-small-font-size {
+  font-size: 17px !important;
+}
+.home .wp-block-table td,
+.home .wp-block-table tr {
+  border: none !important;
+  background: transparent !important;
+  line-height: 1.6;
+}
+/* texte d'intro moins large : lignes plus courtes */
+.home .wp-block-table {
+  max-width: 720px !important;
+  margin: 0 auto 24px !important;
+  border-bottom: none !important;
+}
+.home .wp-block-table table {
+  border: none;
+}
+/* accroche : comme les titres, petites capitales (section 3) + barre orange */
+.home .wp-block-table tr:first-child td {
+  padding-bottom: 16px !important;
+  font-size: 24px;
+  line-height: 1.3;
+}
+.home .wp-block-table tr:first-child td strong {
+  display: inline-block;
+  padding-bottom: 8px;
+  border-bottom: 3px solid var(--c19-accent);
+}
+
+/* « A la une » et « Dernières actus » côte à côte, sur la largeur du site (1170 px) ;
+   l'une sous l'autre sous 782 px (bloc Colonnes de WordPress) */
+.c19-accueil {
+  gap: 40px;
+  margin-top: 40px !important;
+}
+.c19-accueil > .wp-block-column {
+  min-width: 0;                         /* le carrousel ne doit pas élargir sa colonne */
+  container-type: inline-size;          /* sert d'étalon à l'unité cqw du filet gris sous les titres */
+}
+
+/* titres « A la une », « Dernières actus »… : petites capitales, trait orange sous le texte et filet gris sur
+   toute la largeur de la colonne, comme les titres du site (section 3) */
+.c19-rubrique {
+  position: relative;
+  width: fit-content;
+  margin: 0 0 20px !important;
+  padding-bottom: 8px;
+  font-size: 25px;
+}
+/* bouton « Toute l'actu → » sous la liste */
+.c19-bouton-actu {
+  margin-top: 20px !important;
+}
+
+/* « A la une » : carrousel, un article à la fois. Il défile au doigt (téléphone) ou avec les points
+   ajoutés par assets/js/carrousel.js, qui le fait aussi avancer seul toutes les 6 s */
+.wp-block-post-template.c19-carrousel {
+  display: flex;
+  gap: 16px;                            /* écart entre articles : pas de liseré de l'article suivant au bord */
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.c19-carrousel::-webkit-scrollbar {
+  display: none;
+}
+.c19-carrousel > li {
+  position: relative;                   /* le lien du titre s'étend sur tout l'article (section 7) */
+  isolation: isolate;
+  flex: 0 0 100%;
+  margin-block-start: 0;                /* WordPress espace les articles verticalement */
+  scroll-snap-align: start;
+}
+.c19-carrousel .wp-block-post-featured-image,
+.c19-sorties .wp-block-post-featured-image {
+  margin: 0 0 12px;
+}
+/* petite image (moins de 600 px de large, repérée par functions.php) : affichée entière et sans être agrandie
+   (scale-down), sur un fond fait de la même image agrandie et floutée. !important : passe devant le
+   « object-fit: cover » que WordPress écrit sur l'image */
+.c19-carrousel .c19-petite-image {
+  position: relative;
+  background: var(--c19-fond-doux);     /* logo à fond transparent */
+}
+.c19-carrousel .c19-petite-image::before {
+  content: "";
+  position: absolute;
+  inset: -24px;                         /* le flou ne laisse pas de bord clair, rogné par overflow: hidden */
+  background: var(--c19-fond) center / cover;
+  filter: blur(18px) brightness(.85);
+}
+.c19-carrousel .c19-petite-image a {
+  position: relative;                   /* au-dessus du fond flou */
+}
+.c19-carrousel .c19-petite-image img {
+  object-fit: scale-down !important;
+}
+.c19-carrousel .wp-block-post-date {
+  margin-top: 0;
+}
+.c19-carrousel .wp-block-post-title {
+  margin: 6px 0;
+  font-size: 19px;
+  line-height: 1.3;
+}
+.c19-carrousel .wp-block-post-excerpt {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--c19-gris);
+}
+.c19-carrousel .wp-block-post-excerpt__excerpt {
+  margin: 0;
+}
+/* points sous le carrousel : zone cliquable de 24 px, rond de 12 px */
+.c19-points {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 12px;
+}
+.c19-points button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.c19-points button::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--c19-accent);
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+.c19-points button[aria-current="true"]::before {
+  background: var(--c19-accent);
+}
+.c19-points button:focus-visible {
+  outline: 2px solid var(--c19-texte);
+  border-radius: 50%;
+}
+
+/* « Dernières actus » : liste compacte, vignette à gauche, date et titre à droite */
+.c19-liste-courte > li {
+  margin-block-start: 0;
+  border-bottom: 1px solid var(--c19-bordure);
+}
+.c19-liste-courte > li:last-child {
+  border-bottom: 0;
+}
+.c19-mini {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+}
+.c19-mini > .wp-block-post-featured-image {
+  flex: 0 0 110px;
+  margin: 0;
+}
+.c19-mini > .c19-mini__texte {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-block-start: 0;                /* WordPress met un espace entre les blocs d'un groupe : l'écart est déjà « gap » */
+}
+.c19-mini__texte > * {
+  margin-block: 0;
+}
+.c19-mini .wp-block-post-title {
+  margin-top: 2px;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+/* « On grimpe ici » (bas de l'accueil, partie de modèle parts/on-grimpe-ici.html, texte modifiable dans
+   l'éditeur) : bande noire pleine largeur, adresse et liens à gauche, horaires en cases à droite */
+.c19-ici {
+  margin-top: 50px !important;
+  padding: 44px var(--c19-marge);
+  background: var(--c19-sombre);
+  color: #ddd;
+}
+.c19-ici > .alignwide,
+.c19-mots > .alignwide,
+.c19-sorties > .alignwide {
+  max-width: var(--wp--style--global--wide-size, 1170px);
+  margin-inline: auto;
+}
+.c19-ici .c19-ici__titre {
+  margin: 0 0 24px;
+  color: #fff;
+  font-size: 36px;
+}
+@media (max-width: 600px) {
+  .c19-ici .c19-ici__titre {
+    font-size: 30px;                    /* « On grimpe ici (et là) » tient sur une ligne de téléphone */
+  }
+}
+.c19-ici__colonnes {
+  gap: 40px;
+  margin: 0;
+}
+.c19-ici p {
+  margin: 0 0 10px;
+}
+.c19-ici strong {
+  color: #fff;
+}
+.c19-ici a {
+  color: var(--c19-accent);
+}
+.c19-ici a:hover {
+  color: #fff;                          /* l'orange foncé du survol se lit mal sur le noir */
+}
+.c19-ici .c19-ici__titre a:hover {
+  text-decoration: underline;           /* les liens des titres ne sont pas soulignés au survol (section 2) */
+}
+.c19-creneaux {
+  gap: 10px;
+}
+.c19-creneau {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #2c2c2c;
+}
+.c19-creneau > * {
+  margin: 0 !important;
+}
+.c19-creneau__jour {
+  color: var(--c19-accent);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+/* points de couleur des horaires (ouvert aux voisins, parents-enfants) : couleur choisie dans l'éditeur */
+.c19-ici mark.has-inline-color {
+  font-size: 1.1em;
+  line-height: 1;
+}
+.c19-ici .c19-ici__note {
+  margin-top: 14px;
+  color: #aaa;
+  font-size: 14px;
+}
+
+/* « Cimes 19 en quelques mots… » (sous « On grimpe ici », partie de modèle parts/en-quelques-mots.html, texte
+   modifiable dans l'éditeur) : bande gris clair collée à la bande noire, texte à gauche, 4 accès rapides à droite */
+.c19-mots {
+  margin-top: 0 !important;
+  padding: 44px var(--c19-marge);
+  background: var(--c19-fond-doux);
+}
+.c19-mots__colonnes {
+  gap: 48px;
+  align-items: center !important;
+  margin: 0;
+}
+.c19-mots__texte {
+  min-width: 0;
+  container-type: inline-size;          /* filet gris du titre : largeur de la colonne, pas de l'écran */
+}
+.c19-mots p {
+  margin: 0 0 10px;
+}
+.c19-acces {
+  display: grid;
+  gap: 12px;
+}
+.c19-acces > p {
+  margin: 0 !important;
+}
+/* chaque paragraphe-lien devient une carte blanche à bord orange, avec une flèche */
+.c19-acces a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  border-left: 5px solid var(--c19-accent);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
+  color: var(--c19-texte);
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.c19-acces a::after {
+  content: "→";
+  content: "→" / "";                    /* flèche non lue par les lecteurs d'écran (ligne ignorée par les vieux navigateurs) */
+  color: var(--c19-lien);
+}
+.c19-acces a:hover {
+  color: var(--c19-lien);
+  text-decoration: none;
+}
+
+/* « Les sorties » (bas de l'accueil) : les 4 derniers articles de la catégorie d'adresse « sortie »
+   (réglage "c19Categorie"), en cartes ; 2 colonnes sous 782 px, 1 sous 480 px */
+.c19-sorties {
+  margin-top: 0 !important;
+  padding: 44px var(--c19-marge) 56px;
+}
+.c19-main:has(> :is(.c19-sorties, .c19-mots):last-child) {
+  padding-bottom: 0;                    /* la dernière bande touche le pied (sans sorties, functions.php retire leur bande) */
+}
+.c19-sorties > .alignwide {
+  container-type: inline-size;          /* filet gris du titre */
+}
+.c19-sorties__liste {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+}
+.c19-sorties__liste > li {
+  position: relative;                   /* carte cliquable en entier (section 7) */
+  margin: 0 !important;
+}
+.c19-sorties .wp-block-post-date {
+  margin: 0;
+}
+.c19-sorties .wp-block-post-title {
+  margin: 4px 0 0;
+  font-size: 16px;
+  line-height: 1.3;
+}
+@media (max-width: 781px) {
+  .c19-sorties__liste {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 480px) {
+  .c19-sorties__liste {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ==========================================================
+   7. LISTES D'ARTICLES : Actus & sorties, catégories, recherche
+   Cartes compactes sur 2 colonnes (grille du bloc, réglée dans inc/carte-article.php) :
+   vignette à gauche, date, titre, catégories ; 1 colonne sous 900 px
+   ========================================================== */
+/* Pastilles de filtre, communes à Actus & sorties (liens, construits par l'extension Cimes 19) et à l'agenda
+   (boutons radio, section 8). Sur téléphone, elles passent à la ligne : toutes restent visibles. */
+.c19-filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+/* même écart sous le bandeau (40 px) sur Actus & sorties et sur les catégories : sur la page news, le bandeau est
+   dans le contenu de la page et garde sa marge du bas ; l'espace que WordPress ajoute entre blocs s'y ajouterait */
+.c19-main > .c19-filtres-actu {
+  margin-block-start: 0;
+}
+/* Groupes de pastilles (sous-menus du menu des pastilles) : leurs pastilles se suivent comme les autres ; un trait
+   gris sépare chaque groupe de ce qui précède (« Tout | Vie du club … | Sorties … »). Sur téléphone et tablette, le
+   trait entre deux groupes devient une ligne horizontale et le groupe suivant commence sur une nouvelle ligne ;
+   le trait juste après « Tout » reste vertical. Le groupe ne crée pas de boîte (display: contents) : son trait
+   (::before) et ses pastilles se placent directement dans la barre. */
+.c19-filtres__groupe {
+  display: contents;
+}
+.c19-filtres__groupe:not(:first-child)::before {
+  content: "";
+  align-self: stretch;                  /* hauteur d'une pastille */
+  width: 1px;
+  margin: 4px 2px;
+  background: var(--c19-bordure);
+}
+@media (max-width: 781px) {
+  .c19-filtres__groupe + .c19-filtres__groupe::before {
+    flex-basis: 100%;
+    height: 1px;
+    margin: 0;
+  }
+}
+.c19-filtres :is(label, a) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 5px 12px;
+  border: 1px solid var(--c19-bordure);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--c19-texte);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.c19-filtres :is(label, a):hover {
+  border-color: var(--c19-accent);
+  color: var(--c19-texte);              /* les liens ne changent ni de couleur ni de soulignement (theme.json) */
+  text-decoration: none;
+}
+.c19-filtres label:has(input:checked),
+.c19-filtres a[aria-current] {
+  background: var(--c19-creme);
+  border-color: var(--c19-accent);
+  color: var(--c19-lien);
+}
+.c19-filtres label:has(input:focus-visible),
+.c19-filtres a:focus-visible {
+  outline: 2px solid var(--c19-lien);
+  outline-offset: 2px;
+}
+
+.wp-block-post-template.c19-liste {
+  gap: 14px;
+}
+@media (max-width: 900px) {
+  .wp-block-post-template.c19-liste {
+    grid-template-columns: minmax(0, 1fr);  /* 2 colonnes : vignette + titre trop serrés */
+  }
+}
+.c19-liste > li {
+  display: flex;                        /* cartes d'une même ligne de même hauteur */
+}
+.c19-carte {
+  position: relative;                   /* le lien du titre s'étend sur toute la carte */
+  isolation: isolate;                   /* la zone cliquable reste sous le menu déroulant */
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid var(--c19-bordure);
+  transition: border-color .15s;
+}
+.c19-carte:hover {
+  border-color: var(--c19-accent);
+}
+.c19-carte > .wp-block-post-featured-image {
+  flex: 0 0 130px;
+  max-width: 130px;
+  margin: 0;
+}
+.c19-carte > .c19-carte__texte {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-block-start: 0;                /* WordPress met un espace entre les blocs d'un groupe : l'écart est déjà « gap » */
+}
+.c19-carte__texte > * {
+  margin-block: 0;
+}
+.c19-carte .wp-block-post-title {
+  margin: 2px 0 6px;
+  font-size: 17px;
+  line-height: 1.3;
+}
+/* catégories : pastilles cliquables comme dans l'agenda, au-dessus du lien qui couvre la carte */
+.c19-carte .wp-block-post-terms {
+  position: relative;
+  z-index: 2;
+  font-size: 12px;
+}
+.c19-carte .wp-block-post-terms a {
+  text-decoration: none;                /* forme et couleurs : avec les pastilles de l'agenda (section 8) */
+}
+.c19-carte .wp-block-post-terms a:hover {
+  background: var(--c19-creme);
+  color: var(--c19-lien);
+}
+/* carte cliquable en entier (accueil et listes) */
+:is(.c19-carrousel, .c19-mini, .c19-sorties, .c19-carte) .wp-block-post-title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+/* images de même taille, coins arrondis, recadrées pour remplir la vignette ; léger zoom au survol de la carte */
+:is(.c19-carrousel, .c19-mini, .c19-sorties, .c19-carte) .wp-block-post-featured-image {
+  overflow: hidden;
+  border-radius: 6px;
+}
+:is(.c19-carrousel, .c19-mini, .c19-sorties, .c19-carte) .wp-block-post-featured-image :is(a, img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+:is(.c19-carrousel, .c19-mini, .c19-sorties, .c19-carte) .wp-block-post-featured-image img {
+  object-fit: cover;
+  transition: transform .25s;
+}
+.c19-carrousel > li:hover .wp-block-post-featured-image img,
+.c19-mini:hover .wp-block-post-featured-image img,
+.c19-sorties__liste > li:hover .wp-block-post-featured-image img,
+.c19-carte:hover .wp-block-post-featured-image img {
+  transform: scale(1.05);
+}
+
+/* pagination sous la liste */
+.c19-pagination {
+  margin-top: 32px;
+  gap: 6px;
+}
+.c19-pagination .page-numbers {
+  display: inline-block;
+  min-width: 34px;
+  padding: 4px 8px;
+  border: 1px solid var(--c19-bordure);
+  border-radius: 6px;
+  text-align: center;
+}
+.c19-pagination .page-numbers.current {
+  background: var(--c19-lien);
+  border-color: var(--c19-lien);
+  color: #fff;
+}
+
+@media (max-width: 600px) {
+  /* téléphone : image en haut, sur toute la largeur de la carte */
+  .c19-carte {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .c19-carte > .wp-block-post-featured-image {
+    flex-basis: auto;
+    max-width: 100%;
+  }
+  .c19-carte > .wp-block-post-featured-image img {
+    height: 180px !important;           /* passe devant la hauteur de la vignette (95 px) écrite sur l'image */
+  }
+}
+
+
+/* ==========================================================
+   8. AGENDA (extension Event Post)
+   ========================================================== */
+
+/* --- Calendrier : une ligne par événement, titre complet au survol --- */
+.event-post-calendar-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.event-post-calendar-table th {
+  padding: 6px 0;
+}
+.event-post-calendar-table td {
+  vertical-align: top;
+  height: 72px;
+  padding: 4px;
+  border: 1px solid var(--c19-bordure);
+  font-size: 14px;
+  overflow-wrap: normal;                /* sinon les titres se coupent lettre par lettre */
+}
+.event-post-calendar-table td > span {
+  font-size: 13px;
+}
+.event-post-calendar-table .event_post_day_over {
+  color: #aaa;
+  background: #fafafa;
+}
+/* l'extension force le numéro des jours passés en noir (style inline) */
+.event-post-calendar-table .event_post_day_over > span {
+  color: #aaa !important;
+}
+.event-post-calendar-table .event_post_day_now {
+  border-color: var(--c19-bordure) !important;  /* l'extension ajoute un cadre vert sous le cadre orange */
+  outline: 2px solid var(--c19-lien);
+  outline-offset: -2px;
+  font-weight: 700;
+}
+/* dernière ligne du mois entièrement vide : on la masque */
+.event-post-calendar-table tbody tr:not(:has(td:not(:empty))) {
+  display: none;
+}
+.event-post-calendar-table ul {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
+}
+.event-post-calendar-table .event_data {
+  display: none;                        /* dates, statut, export, catégories : visibles dans la liste */
+}
+/* chaque événement : une pastille d'une seule ligne, titre coupé avec « … » */
+.event-post-calendar-table td li {
+  display: block !important;
+  margin: 0 0 3px !important;
+  padding: 3px 6px !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
+  text-align: left !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  background: var(--c19-creme) !important;
+  border-radius: 4px !important;
+}
+/* (:not : dates, statut et export restent masqués) */
+.event-post-calendar-table td li *:not(.event_data, .eventpost-status),
+.eventpost_calendar .event-post-calendar-table td h4 {
+  display: inline !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  line-height: inherit !important;
+  white-space: nowrap !important;
+  background: none !important;
+  color: var(--c19-lien) !important;
+}
+.event-post-calendar-table td li:hover {
+  background: #fde0c8 !important;
+}
+.event-post-calendar-table td li:hover * {
+  color: var(--c19-lien-fonce) !important;
+}
+/* jours passés : pastilles grises, les événements à venir ressortent */
+.event-post-calendar-table td.event_post_day_over li {
+  background: #ecebe7 !important;
+}
+.event-post-calendar-table td.event_post_day_over li *,
+.eventpost_calendar .event-post-calendar-table td.event_post_day_over h4 {
+  color: var(--c19-gris) !important;
+}
+
+/* --- Navigation en haut : vrais boutons autour de l'année et du mois --- */
+.eventpost_calendar .eventpost-calendar-header {
+  display: flex !important;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px 28px;
+  padding: 8px 0 16px;
+}
+.eventpost_calendar .eventpost-cal-year,
+.eventpost_calendar .eventpost-cal-month {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.eventpost_calendar .eventpost-cal-header-text {
+  min-width: 56px;
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+}
+.eventpost_calendar .eventpost_cal_bt {
+  width: 34px;
+  height: 34px;
+  padding: 0 !important;
+  background: #fff !important;
+  border: 1px solid var(--c19-bordure) !important;
+  border-radius: 6px !important;
+  color: var(--c19-texte) !important;
+  font-size: 18px !important;
+  line-height: 1 !important;
+  cursor: pointer;
+}
+.eventpost_calendar .eventpost_cal_bt:hover {
+  background: var(--c19-fond-doux) !important;
+}
+.eventpost_calendar .eventpost-cal-today .eventpost_cal_bt {
+  width: auto;
+  padding: 0 14px !important;
+  background: var(--c19-lien) !important;
+  border-color: var(--c19-lien) !important;
+  color: #fff !important;
+  font-size: 14px !important;
+  font-weight: 700;
+}
+
+/* --- Sur mobile : une pastille par événement au lieu du titre --- */
+@media (max-width: 767px) {
+  .event-post-calendar-table td {
+    height: 48px;
+    text-align: center;
+    padding: 2px !important;
+  }
+  .event-post-calendar-table td li {
+    margin: 2px 0 0 !important;
+    padding: 1px 3px !important;
+    font-size: 10px !important;
+    font-weight: 400 !important;
+    text-overflow: clip !important;
+    border-radius: 3px !important;
+  }
+  .eventpost_calendar .event-post-calendar-table td li *,
+  .eventpost_calendar .event-post-calendar-table td h4 {
+    color: var(--c19-lien-fonce) !important;  /* .eventpost_calendar : passe devant « liens du contenu toujours orange » (section 2) */
+  }
+}
+
+/* --- Liste : une carte par événement, barre colorée selon le type --- */
+.event_list .event_item {
+  --c19-cat: var(--c19-lien);
+  display: flex;
+  flex-direction: column;               /* pour remonter la date au-dessus du titre (plus bas) */
+  margin-bottom: 14px;
+  padding: 14px 18px;
+  background: #fff;
+  border: 1px solid var(--c19-bordure);
+  border-left: 4px solid var(--c19-cat) !important;
+  border-radius: 6px;
+}
+/* couleur par catégorie, une seule fois pour la barre des cartes et le carré du filtre correspondant ;
+   si un événement a plusieurs catégories, la dernière règle gagne : Sorties en dernier */
+.event_list .event_item.category-vie-du-club, .c19-filtres label:has(#c19f-vie-du-club) { --c19-cat: var(--c19-bleu); }
+.event_list .event_item.category-formation,   .c19-filtres label:has(#c19f-formation)   { --c19-cat: #d9822b; }
+.event_list .event_item.category-fsgt,        .c19-filtres label:has(#c19f-fsgt)        { --c19-cat: #c8372d; }
+.event_list .event_item.category-sortie,      .c19-filtres label:has(#c19f-sortie)      { --c19-cat: var(--c19-vert); }
+.event_list .event_item > a,
+.event_list .event_item > a h5 {
+  color: var(--c19-texte) !important;
+  text-decoration: none;
+}
+.event_list .event_item > a:hover,
+.event_list .event_item > a:hover h5 {
+  color: var(--c19-lien) !important;
+}
+.event_list .event_item h5 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.event_list .event_data {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+/* date en tête de carte, en orange, au-dessus du titre (la carte est en flex colonne) */
+.event_list .event_item > .event_date {
+  order: -1;
+  margin-bottom: 4px;
+}
+.event_list .event_item > .event_date time,
+.event_list .event_item > .event_date .linking_word {
+  color: var(--c19-lien);
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+}
+
+/* Filtres de la liste : pastilles cliquables par catégorie, sans JavaScript (forme des pastilles : section 7).
+   Dans l'éditeur, sous le titre « Liste » : bloc HTML personnalisé avec
+   <div class="c19-filtres">
+     <label><input type="radio" name="c19f" id="c19f-tout" checked> Tout</label>
+     <label><input type="radio" name="c19f" id="c19f-sortie"> Sorties</label>
+     <label><input type="radio" name="c19f" id="c19f-fsgt"> FSGT</label>
+     <label><input type="radio" name="c19f" id="c19f-formation"> Formation</label>
+     <label><input type="radio" name="c19f" id="c19f-vie-du-club"> Vie du club</label>
+   </div>
+   Sans :has() (vieux navigateur), tout reste affiché. Le calendrier n'est pas filtré. */
+/* le rond du bouton radio est caché, mais reste utilisable au clavier (flèches) */
+.c19-filtres input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+/* carré de couleur = barre des cartes (couleurs : « Liste », plus haut) ; « Tout » n'en a pas */
+.c19-filtres label::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--c19-cat, transparent);
+}
+.c19-filtres label:has(#c19f-tout)::before { display: none; }
+.wp-block-post-content:has(#c19f-sortie:checked) .event_list .event_item:not(.category-sortie),
+.wp-block-post-content:has(#c19f-fsgt:checked) .event_list .event_item:not(.category-fsgt),
+.wp-block-post-content:has(#c19f-formation:checked) .event_list .event_item:not(.category-formation),
+.wp-block-post-content:has(#c19f-vie-du-club:checked) .event_list .event_item:not(.category-vie-du-club) {
+  display: none;
+}
+
+/* l'extension met « line-height: 1.1em », figé à env. 15 px et hérité tel quel : une date de 18 px sur deux lignes se chevauchait */
+.event_data {
+  line-height: 1.4;
+}
+
+/* --- Pastilles : export (ical, Google, outlook) et catégories (agenda et cartes d'articles) --- */
+.eventpost-status,
+.eventpost-date-export .dashicons-calendar {
+  display: none;                        /* « Planifié » est affiché partout, il n'apporte rien */
+}
+.eventpost-date-export a,
+.event-term,
+.c19-carte .wp-block-post-terms a {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+/* « .event_data … a.event-export » : passe devant la règle de l'extension (boutons flottants à droite, en ordre inverse) */
+.eventpost-date-export a,
+.event_data .eventpost-date-export a.event-export {
+  float: none;
+  display: inline-block;
+  border: 1px solid var(--c19-bordure);
+  font-size: 12px;
+  font-weight: 400;
+  text-decoration: none;
+}
+.event-term,
+.c19-carte .wp-block-post-terms a {
+  font-weight: 700;
+  background: var(--c19-fond-doux);
+  color: var(--c19-gris);
+}
+
+/* --- Page d'un événement : encadré dates/export/catégories remonté en haut du texte --- */
+.wp-block-post-content:has(> .event_single) {
+  display: flex;
+  flex-direction: column;
+}
+/* shortcut: en flex, les marges ne fusionnent plus (un peu plus d'air entre blocs) et une image
+   alignée à gauche/droite n'est plus habillée par le texte ; seul moyen en CSS de remonter l'encadré */
+.wp-block-post-content > .event_single {
+  order: -1;                          /* l'extension le place en bas : on le remonte avant le texte */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0 0 24px;
+  padding: 14px 18px;
+  background: var(--c19-fond-doux) !important;   /* remplace le gris inline de l'extension */
+  border: 1px solid var(--c19-bordure);
+  border-left: 4px solid var(--c19-lien) !important;
+  border-radius: 6px;
+}
+.event_single .event_date {
+  flex: 1 1 100%;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--c19-texte);
+}
+.event_single .event_date::before {
+  content: "\1F4C5\A0";                  /* 📅 */
+}
+.event_single .event_date time,
+.event_single .event_date .date {
+  font-size: 18px !important;
+  color: var(--c19-texte) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+
+/* ==========================================================
+   9. CALENDRIER DE LA GRIMPE (assets/js/calendrier.js de l'extension Cimes 19)
+   Groupe de classe c19-calendrier qui contient le tableur Google intégré : le script ajoute au-dessus les créneaux
+   de la semaine en cours, jour par jour et dans chaque jour mur par mur, en cartes sur une seule colonne ; le
+   tableur passe en dessous, dans « Voir le calendrier complet ». Le nom de chaque mur a sa couleur : ni vert ni
+   orange, qui disent s'il y a un référent.
+   Bord gauche et pastille de la ligne « Référent » : vert = un référent est inscrit ; orange = pas encore.
+   ========================================================== */
+.c19-cal {
+  margin-block: 24px 0;
+}
+.c19-cal__semaine,
+.c19-cal__statut,
+.c19-cal__vide {
+  margin: 0 0 8px;
+  color: var(--c19-gris);
+  font-size: 15px;
+}
+.c19-cal__statut:empty,
+.c19-cal__semaine:empty {
+  display: none;
+}
+/* titre de chaque jour : sans les traits des h2 (section 3), plus petit ; trait orange sous « Aujourd'hui » */
+.wp-block-post-content h2.c19-cal__titre-jour {
+  width: auto;
+  margin: 28px 0 10px !important;
+  padding: 0 0 6px !important;
+  border-bottom: 1px solid var(--c19-bordure) !important;
+  font-size: 20px;
+}
+.wp-block-post-content h2.c19-cal__titre-jour::before,
+.wp-block-post-content h2.c19-cal__titre-jour::after {
+  content: none;
+}
+.wp-block-post-content .c19-cal__jour--aujourdhui h2.c19-cal__titre-jour {
+  border-bottom: 3px solid var(--c19-accent) !important;
+}
+.c19-cal__quand {
+  color: var(--c19-lien);
+}
+.c19-cal__creneaux {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.c19-cal__creneau {
+  --c19-etat: var(--c19-bordure);
+  --c19-etat-texte: var(--c19-gris);
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--c19-bordure);
+  border-left: 5px solid var(--c19-etat);
+  border-radius: 6px;
+  background: #fff;
+}
+.c19-cal__creneau--ouvert  { --c19-etat: var(--c19-vert); --c19-etat-texte: var(--c19-vert-fonce); }
+.c19-cal__creneau--attente { --c19-etat: var(--c19-accent); --c19-etat-texte: var(--c19-lien-fonce); }
+.c19-cal__creneau--fini {
+  opacity: .6;
+}
+.c19-cal__creneau p {
+  margin: 0;
+}
+.c19-cal__haut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+.c19-cal__heure {
+  font-size: 18px;
+  font-weight: 700;
+}
+/* nom du mur au-dessus de ses créneaux, en pastille de sa couleur (classe c19-cal__lieu--<cle>, d'après la clé du lieu
+   dans LIEUX en tête de assets/js/calendrier.js de l'extension Cimes 19 ; un autre lieu prend le gris foncé du menu),
+   sans les traits des h3 (section 3) */
+.c19-cal__lieu--ladoumegue { --c19-mur: var(--c19-sombre); }
+.c19-cal__lieu--les-lilas  { --c19-mur: var(--c19-bleu); }
+.wp-block-post-content h3.c19-cal__titre-mur {
+  display: inline-block;
+  margin: 14px 0 8px !important;
+  padding: 2px 10px !important;
+  border-radius: 999px;
+  background: var(--c19-mur, var(--c19-sombre));
+  color: #fff !important;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+.wp-block-post-content h3.c19-cal__titre-mur::before,
+.wp-block-post-content h3.c19-cal__titre-mur::after {
+  content: none;
+}
+.c19-cal__type {
+  color: var(--c19-gris);
+  font-size: 14px;
+}
+/* mots de EN_GRAS (« Voisins », assets/js/calendrier.js de l'extension Cimes 19) : en pastille cerclée, pour les
+   repérer d'un coup d'œil (cerclée et non pleine, pour ne pas la confondre avec le nom du mur) */
+.c19-cal__type strong {
+  display: inline-block;
+  margin-left: 3px;
+  padding: 0 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  color: var(--c19-texte);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.c19-cal__creneau .c19-cal__referent {
+  margin-top: 6px;
+  color: var(--c19-etat-texte);
+  font-size: 15px;
+}
+.c19-cal__referent::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--c19-etat);
+}
+.c19-cal__creneau .c19-cal__inscrits {
+  margin-top: 4px;
+  color: var(--c19-gris);
+  font-size: 15px;
+}
+.c19-cal__inscrits strong {
+  color: var(--c19-texte);
+}
+.c19-cal__inscrire {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.c19-cal__inscrire::after {
+  content: "\A0\2197\FE0E";             /* ↗ (en caractère, pas en émoji) : s'ouvre dans le tableur Google, nouvel onglet */
+}
+/* « Jours passés » et « Voir le calendrier complet » : repliés, un clic les déplie */
+:is(.c19-cal__passes, .c19-cal__tableur) > summary {
+  margin: 20px 0 10px;
+  color: var(--c19-lien);
+  font-weight: 700;
+  cursor: pointer;
+}
+.c19-cal__passes .c19-cal__creneau {
+  opacity: .75;
+}
