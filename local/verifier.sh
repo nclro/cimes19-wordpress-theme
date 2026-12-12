@@ -4,7 +4,8 @@
 #   refait ; un fichier ajouté au dossier doit d'abord être ajouté à git) ;
 # - la même version dans style.css et readme.txt, de la forme X.Y.Z ;
 # - sous PHP 7.4 (le plus ancien que le thème accepte) et le dernier PHP, par Docker : la syntaxe de chaque fichier
-#   PHP, theme.json lisible, et le test des mises à jour depuis GitHub (tests/mises-a-jour.php).
+#   PHP, theme.json lisible, et le test des mises à jour depuis GitHub (tests/mises-a-jour.php) ;
+# - le hook commit-msg, sur les messages de tests/commit-msg.sh.
 # Usage : local/verifier.sh
 export MSYS_NO_PATHCONV=1  # Git Bash sous Windows : ne pas réécrire les chemins passés à Docker
 cd "$(dirname "$0")/.." || exit 1
@@ -32,6 +33,9 @@ else
   echo "Pas la même version dans style.css et readme.txt, ou pas de la forme X.Y.Z : $*"
   echoue=1
 fi
+
+echo "== hook commit-msg"
+sh tests/commit-msg.sh || echoue=1
 
 if docker info >/dev/null 2>&1; then
   for image in php:7.4-cli php:cli; do

@@ -1,0 +1,42 @@
+#!/bin/sh
+# Refuse un message de commit qui n'a pas la forme de CLAUDE.md, section « Git » : une première ligne
+# « type(partie): description » (Conventional Commits) de 72 caractères au plus, et aucune ligne qui nomme l'outil
+# qui a aidé à écrire le code.
+# À activer une fois par clone : git config --local core.hooksPath local/git-hooks
+# Essayé par tests/commit-msg.sh, que lance local/verifier.sh.
+
+TYPE='(feat|fix|refactor|docs|test|ci|chore)'
+LONGUEUR_MAX=72
+
+# Le message tel que git l'enregistrera : coupé à la ligne des ciseaux de « git commit -v », puis nettoyé par git.
+# Git n'enlève les lignes de commentaire que s'il a ouvert un éditeur ; il dit aux hooks qu'il ne l'a pas fait
+# (git commit -m) par GIT_EDITOR=:.
+commentaires=
+[ "$GIT_EDITOR" = : ] || commentaires=--strip-comments
+message=$(sed '/^# -* >8 -*$/,$d' "$1" | git stripspace $commentaires)
+premiere=$(printf '%s\n' "$message" | sed -n '/./{p;q;}')
+
+case "$premiere" in
+  # Messages que git écrit lui-même.
+  'Merge '* | 'Revert '* | 'fixup! '* | 'squash! '* | 'amend! '*) ;;
+  *)
+    if ! printf '%s\n' "$premiere" | grep -q -E "^$TYPE(\([^()[:space:]]+\))?!?: [^ ]"; then
+      echo "commit-msg : la première ligne doit être « type(partie): description »," >&2
+      echo "  types : $TYPE, partie facultative. Elle est :" >&2
+      echo "  $premiere" >&2
+      exit 1
+    fi
+    # Des caractères, pas des octets : les octets de suite de l'UTF-8 ne comptent pas.
+    longueur=$(($(printf '%s' "$premiere" | LC_ALL=C tr -d '\200-\277' | wc -c)))
+    if [ "$longueur" -gt "$LONGUEUR_MAX" ]; then
+      echo "commit-msg : la première ligne a $longueur caractères, plus de $LONGUEUR_MAX :" >&2
+      echo "  $premiere" >&2
+      exit 1
+    fi
+    ;;
+esac
+# « Generated with » peut suivre des symboles (« 🤖 Generated with… »), pas des mots.
+if printf '%s\n' "$message" | grep -i -E '^co-authored-by:|^[^a-z]*generated with' >&2; then
+  echo "commit-msg : pas de ligne « Co-Authored-By » ni « Generated with » (ci-dessus)." >&2
+  exit 1
+fi
