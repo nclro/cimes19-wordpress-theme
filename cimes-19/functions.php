@@ -35,7 +35,7 @@ add_action(
 	}
 );
 
-// Mises à jour du thème depuis son dépôt GitHub, et cache vidé après : tout est dans inc/mises-a-jour.php.
+// Mises à jour du thème depuis son dépôt GitHub : inc/mises-a-jour.php (le cache est vidé ensuite par l'extension Cimes 19).
 require get_theme_file_path( 'inc/mises-a-jour.php' );
 
 // Vignettes des cartes (taille « medium_large », 768 px) : l'indication « sizes » par défaut (768 px) ferait

@@ -1,26 +1,20 @@
 <?php
 /**
- * Tests de cimes-19/inc/mises-a-jour.php, sans WordPress : la mise à jour qu'offre une version publiée sur GitHub, le
- * filtre qui la demande à GitHub, et le cache vidé après une mise à jour. Les versions sont écrites comme l'API de
- * GitHub les donne, réduites à ce qui est lu : https://docs.github.com/rest/releases/releases#get-the-latest-release
+ * Tests de cimes-19/inc/mises-a-jour.php, sans WordPress : la mise à jour qu'offre une version publiée sur GitHub, et le
+ * filtre qui la demande à GitHub. Les versions sont écrites comme l'API de GitHub les donne, réduites à ce qui est lu :
+ * https://docs.github.com/rest/releases/releases#get-the-latest-release
  * Lancement : php tests/mises-a-jour.php (local/verifier.sh le lance sous PHP 7.4 et le dernier PHP).
  */
 
 define( 'ABSPATH', __DIR__ );
 
 // Ce que mises-a-jour.php demande à WordPress, remplacé par des fonctions de test : les branchements sont gardés pour
-// être appelés plus bas, GitHub répond $reponse_github, et les appels à GitHub et au cache sont notés dans $appels.
+// être appelés plus bas, GitHub répond $reponse_github, et les appels à GitHub sont notés dans $appels.
 $branchements   = array();
 $appels         = array();
 $reponse_github = null;
 function add_filter( $nom, $fonction ) {
 	$GLOBALS['branchements'][ $nom ] = $fonction;
-}
-function add_action( $nom, $fonction ) {
-	$GLOBALS['branchements'][ $nom ] = $fonction;
-}
-function do_action( ...$arguments ) {
-	$GLOBALS['appels'][] = $arguments;
 }
 function wp_remote_get( ...$arguments ) {
 	$GLOBALS['appels'][] = $arguments;
@@ -85,8 +79,6 @@ $resultats['le filtre, pour ce thème'] = array( array( $mise_a_jour, array( $re
 $resultats['le filtre, pour un autre thème'] = array( array( false, array() ), appeler( 'update_themes_github.com', false, $autre_theme ) );
 $reponse_github = array( 'response' => array( 'code' => 404 ), 'body' => '{"message":"Not Found"}' );
 $resultats['le filtre, GitHub sans version'] = array( array( false, array( $requete_github ) ), appeler( 'update_themes_github.com', false, $ce_theme ) );
-$resultats["après l'installation d'un thème"] = array( array( null, array( array( 'wpfc_clear_all_cache', true ) ) ), appeler( 'upgrader_process_complete', null, array( 'type' => 'theme' ) ) );
-$resultats["après celle d'une extension"] = array( array( null, array() ), appeler( 'upgrader_process_complete', null, array( 'type' => 'plugin' ) ) );
 
 $echecs = 0;
 foreach ( $resultats as $libelle => list( $attendu, $trouve ) ) {

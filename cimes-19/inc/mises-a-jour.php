@@ -56,16 +56,3 @@ add_filter(
 	10,
 	2
 );
-
-// Après l'installation ou la mise à jour d'un thème, tout le cache de WP Fastest Cache est vidé, CSS/JS minifiés
-// compris : sinon, le style.css minifié resterait l'ancien. Sans effet si l'extension de cache n'est pas là.
-add_action(
-	'upgrader_process_complete',
-	function ( $installateur, $operation ) {
-		if ( 'theme' === ( $operation['type'] ?? '' ) ) {
-			do_action( 'wpfc_clear_all_cache', true );
-		}
-	},
-	10,
-	2
-);

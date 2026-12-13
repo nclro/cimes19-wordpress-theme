@@ -88,16 +88,16 @@ Les nouvelles versions viennent du dépôt GitHub du thème (versions publiées,
 github.com/nclro/cimes19-wordpress-theme) : WordPress les propose dans Tableau de bord > Mises à jour et Apparence >
 Thèmes (dans les 12 heures, ou tout de suite avec « Vérifier à nouveau »), et les installe en un clic, ou tout seul si
 les mises à jour automatiques du thème sont activées (Apparence > Thèmes > Cimes 19). Code : inc/mises-a-jour.php,
-d'après la ligne « Update URI » de style.css. Après l'installation, le cache de WP Fastest Cache est vidé tout seul,
-CSS/JS minifiés compris (sinon le style.css minifié, dont le nom ne dépend pas de la version, resterait l'ancien).
+d'après la ligne « Update URI » de style.css. Après l'installation, l'extension Cimes 19 vide toute seule le cache de WP
+Fastest Cache, CSS/JS minifiés compris (sinon le style.css minifié, dont le nom ne dépend pas de la version, resterait
+l'ancien).
 Le lien « Voir les détails de la version » ouvre une fenêtre vide (GitHub refuse d'y être affiché) : les notes de la
 version sont sur sa page GitHub.
 
 À la main (première installation, ou si GitHub ne répond pas) : Apparence > Thèmes > Ajouter un thème > Téléverser un
 thème > choisir le .zip > « Remplacer l'actuel par la version téléversée » (fichier cimes-19-theme.zip, qui contient le
 dossier cimes-19). Pour remplacer le thème d'avant l'extension (jusqu'à la 1.5.10) : installer et activer d'abord
-l'extension Cimes 19, puis ce thème, et vider à la main, dans WP Fastest Cache, « le cache et les CSS/JS minifiés »
-(le thème d'avant ne le fait pas) ; le site n'est ainsi jamais sans les fonctions.
+l'extension Cimes 19, puis ce thème ; le site n'est ainsi jamais sans les fonctions.
 
 == Crédits ==
 
