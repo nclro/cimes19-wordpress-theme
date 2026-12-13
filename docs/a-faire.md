@@ -13,6 +13,8 @@ thème et l'extension ». Ici :
   l'extension Cimes 19, depuis le dépôt `cimes19-wordpress`. Rien à rejouer ici ;
 - la mise à jour depuis GitHub marche : la 1.1.0 a été installée ainsi sur le site le 11/12/2026. Reste à décider
   d'activer ou non les mises à jour automatiques du thème (Apparence > Thèmes > Cimes 19) ;
+- la 1.1.1 (publiée le 13/12/2026) et les suivantes ne vident plus le cache : l'extension Cimes 19 1.1.0 ou plus le
+  fait. Ne les installer sur le site qu'après elle (`../cimes19-wordpress/docs/a-faire.md`) ;
 - activer la double authentification sur le compte GitHub `nclro`, s'il ne l'a pas : qui contrôle ce compte peut
   installer du code sur le site.
 
