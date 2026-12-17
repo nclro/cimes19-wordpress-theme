@@ -6,3 +6,5 @@
 /.idea/
 # Instructions privées ou propres à cette machine pour Claude Code
 /CLAUDE.local.md
+# Zip du thème, fait par local/installer-theme.sh ; celui de chaque version est sur sa release GitHub
+/cimes-19-theme.zip

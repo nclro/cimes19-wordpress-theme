@@ -11,16 +11,16 @@ l'administration signale qu'elle manque.
 ## Installer
 
 Dans WordPress, avec le thème Twenty Twenty-Five installé : Apparence > Thèmes > Ajouter un thème > Téléverser un
-thème, fichier `cimes-19-theme.zip` de la dernière version publiée (Releases), ou celui de la racine de ce dépôt. Ensuite, WordPress propose lui-même
+thème, fichier `cimes-19-theme.zip` de la dernière version publiée (Releases). Ensuite, WordPress propose lui-même
 les nouvelles versions publiées ici, dans Tableau de bord > Mises à jour.
 
 ## Modifier
 
 - `cimes-19/` : le code du thème ; `cimes-19/readme.txt` dit où modifier quoi.
 - `docs/` : analyse du code du thème et choses à faire.
-- `local/installer-theme.sh` : reconstruit le zip et l'installe dans une copie locale du site (Docker).
-- `local/verifier.sh` : vérifie le zip, la version et le PHP avant un commit ; la CI le lance à chaque envoi, et
-  publie le zip pour chaque étiquette `vX.Y.Z` (c'est cette version publiée que les sites proposent en mise à jour).
+- `local/installer-theme.sh` : fait le zip du dossier et l'installe dans une copie locale du site (Docker).
+- `local/verifier.sh` : vérifie la version et le PHP avant un commit ; la CI le lance à chaque envoi, fait le zip,
+  et le publie pour chaque étiquette `vX.Y.Z` (c'est cette version publiée que les sites proposent en mise à jour).
 
 ## Licence
 

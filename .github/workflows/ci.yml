@@ -6,15 +6,22 @@ permissions:
   contents: read
 
 jobs:
-  # Zip identique au dossier, même version dans style.css et readme.txt, PHP et theme.json valides (local/verifier.sh).
+  # Même version dans style.css et readme.txt, PHP et theme.json valides (local/verifier.sh), puis le zip du thème
+  # (fichiers suivis de cimes-19/ seulement), téléchargeable depuis la page de chaque exécution.
   verifier:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - run: sh local/verifier.sh
+      - run: git archive --format=zip -o cimes-19-theme.zip HEAD cimes-19
+      - uses: actions/upload-artifact@v7
+        with:
+          path: cimes-19-theme.zip
+          archive: false
 
-  # Une étiquette vX.Y.Z sur main : une version GitHub (release) avec cimes-19-theme.zip, que le site propose ensuite
-  # en mise à jour (cimes-19/inc/mises-a-jour.php), et dans ses notes les versions de WordPress et de PHP demandées.
+  # Une étiquette vX.Y.Z sur main : une version GitHub (release) avec cimes-19-theme.zip, fait ici à partir de
+  # l'étiquette, que le site propose ensuite en mise à jour (cimes-19/inc/mises-a-jour.php, qui cherche ce nom), et
+  # dans ses notes les versions de WordPress et de PHP demandées.
   publier:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: verifier
@@ -43,4 +50,5 @@ jobs:
             echo
             grep -E '^Requires (at least|PHP): ' cimes-19/style.css
           } > notes.md
+          git archive --format=zip -o cimes-19-theme.zip HEAD cimes-19
           gh release create "$TAG" cimes-19-theme.zip --title "$version" --notes-file notes.md
