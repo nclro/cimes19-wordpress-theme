@@ -1,7 +1,6 @@
 #!/bin/sh
 # Vérifie le thème avant de le committer ; la CI de GitHub (.github/workflows/ci.yml) le lance aussi à chaque envoi :
-# - aucun fichier de cimes-19/ hors de git : le zip publié par la CI n'a que les fichiers suivis, alors que celui de
-#   local/installer-theme.sh, testé dans la copie locale, a tout le dossier ;
+# - aucun fichier de cimes-19/ ajouté ou supprimé sans git ;
 # - la même version dans style.css et readme.txt, de la forme X.Y.Z ;
 # - sous PHP 7.4 (le plus ancien que le thème accepte) et le dernier PHP, par Docker : la syntaxe de chaque fichier
 #   PHP, theme.json lisible, et le test des mises à jour depuis GitHub (tests/mises-a-jour.php) ;
@@ -12,11 +11,11 @@ cd "$(dirname "$0")/.." || exit 1
 echoue=0
 
 echo "== fichiers dans git"
-hors_git=$(git ls-files --others --exclude-standard cimes-19)
+hors_git=$(git ls-files --others --deleted --exclude-standard cimes-19)
 if [ -z "$hors_git" ]; then
-  echo "tous les fichiers de cimes-19/ sont suivis"
+  echo "git a les mêmes fichiers que cimes-19/"
 else
-  echo "Hors de git, donc absents du zip publié (git add, ou les supprimer) :"
+  echo "Ajoutés ou supprimés sans git, le zip publié ne suivrait pas (git add, ou git rm) :"
   echo "$hors_git"
   echoue=1
 fi
