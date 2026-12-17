@@ -19,11 +19,13 @@ Ce qui est privé ou propre à la machine est dans **`CLAUDE.local.md`**, hors g
 
 Chaque nouvelle version, sur une branche dédiée (depuis `main`) :
 
-1. modifier les fichiers de `cimes-19/` et incrémenter `Version:` à la fois dans `style.css` et dans `readme.txt` (la version sert aussi au cache-busting de `style.css`). Le nom du dossier doit rester `cimes-19`, sinon WordPress y voit un autre thème ;
+1. modifier les fichiers de `cimes-19/`, proposer le numéro de version avec sa raison et attendre l'accord, puis l'écrire dans `Version:` à la fois dans `style.css` et dans `readme.txt` (la version sert aussi au cache-busting de `style.css`). Le nom du dossier doit rester `cimes-19`, sinon WordPress y voit un autre thème ;
 2. reconstruire le zip et l'installer dans la copie locale du dépôt voisin (`../cimes19-wordpress/compose.yaml`, http://localhost:8088) : `local/installer-theme.sh` fait les deux (et démarre la copie si besoin). À la main : les commandes `rm` et `zip` du script (supprimer d'abord, sinon `zip` garderait les fichiers retirés du dossier), puis Apparence > Thèmes > Téléverser dans la copie ;
 3. tester dans la copie locale sur ordinateur, avec l'extension Cimes 19 installée ; un test sur téléphone se propose, il n'est pas obligatoire ;
-4. lancer `local/verifier.sh`, committer le dossier et le zip ensemble, poser l'étiquette `v<version>` (ex. `v1.0.1`) et pousser les deux (`git push origin main v1.0.1`) : la CI crée la version GitHub avec le zip. **Une étiquette poussée est une mise à jour proposée au site** (installée toute seule si les mises à jour automatiques du thème y sont activées) : jamais avant le test de l'étape 3 ;
-5. installer sur le site depuis Tableau de bord > Mises à jour, et vérifier. La première fois (à la place du thème 1.5.10, à la main, extension d'abord) et le détail (délai, cache vidé tout seul) : « Installer une nouvelle version » dans `cimes-19/readme.txt`.
+4. lancer `local/verifier.sh`, committer le dossier et le zip ensemble, et envoyer la branche (`git push -u origin <branche>`) : la CI refait les vérifications. Attendre qu'elle passe (onglet Actions du dépôt sur GitHub) : GitHub n'empêche pas de fusionner une branche qui échoue ;
+5. fusionner la branche dans `main` en avance rapide (`git switch main`, puis `git merge --ff-only <branche>`) : si `main` a bougé entre-temps, rebaser d'abord la branche sur `main`, refaire le zip (étape 2) et reprendre à l'étape 4 ;
+6. poser l'étiquette `vX.Y.Z` de la version écrite et pousser les deux : `git tag vX.Y.Z`, puis `git push origin main vX.Y.Z`. La CI crée la version GitHub avec le zip et un texte fixe, sans journal des changements. **Une étiquette poussée est une mise à jour proposée au site** (installée toute seule si les mises à jour automatiques du thème y sont activées) : jamais avant le test de l'étape 3 ;
+7. installer sur le site depuis Tableau de bord > Mises à jour, et vérifier. La première fois (à la place du thème 1.5.10, à la main, extension d'abord) et le détail (délai, cache vidé tout seul) : « Installer une nouvelle version » dans `cimes-19/readme.txt`.
 
 La version et sa publication ne se notent pas dans ce fichier (ni dans un commit à part) : elles sont dans `style.css` et les releases. Si `docs/a-faire.md` doit changer avec la version (installation sur le site), c'est dans le commit de l'étape 4.
 
