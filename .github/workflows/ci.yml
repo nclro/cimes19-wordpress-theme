@@ -5,6 +5,10 @@ on: push
 permissions:
   contents: read
 
+# Heure UTC partout : git archive écrit les dates des fichiers du zip à l'heure locale (zip refait à la main : CLAUDE.md).
+env:
+  TZ: UTC
+
 jobs:
   # Même version dans style.css et readme.txt, PHP et theme.json valides (local/verifier.sh), puis le zip du thème
   # (fichiers suivis de cimes-19/ seulement), téléchargeable depuis la page de chaque exécution.
