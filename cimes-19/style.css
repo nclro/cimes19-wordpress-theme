@@ -24,6 +24,7 @@ Update URI: https://github.com/nclro/cimes19-wordpress-theme
       (dont l'en-tête photo : composition « Bandeau », classe c19-entete)
                               9. Calendrier de la grimpe
                               10. Topo des voies (extension quickdrawn)
+                              11. Bandeau d'information (extension Cimes 19)
 
    Le contenu des pages et articles est dans .wp-block-post-content (bloc « Contenu »).
    ========================================================== */
@@ -2012,4 +2013,37 @@ main .date,
 }
 .quickdrawn-profile__drawing {
   stroke: var(--quickdrawn-dark);
+}
+
+
+/* ==========================================================
+   11. BANDEAU D'INFORMATION (extension Cimes 19, Réglages > Cimes 19)
+   ========================================================== */
+
+/* « dernière minute » (fermeture du mur…) : bande fine sur toute la largeur, juste sous le menu ;
+   blanc sur orange foncé, contraste 5:1 */
+.c19-alerte {
+  padding: 8px var(--c19-marge);
+  background: var(--c19-lien);
+  color: #fff;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+.c19-alerte p {
+  margin: 0;
+}
+.c19-alerte a {
+  margin-left: 0.4em;
+  color: inherit;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+.c19-alerte a:is(:hover, :focus-visible) {
+  color: inherit;
+  text-decoration-thickness: 2px;
+}
+.c19-alerte a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
