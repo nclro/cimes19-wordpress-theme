@@ -1,7 +1,7 @@
 === Cimes 19 ===
 Thème enfant de Twenty Twenty-Five pour le site du club Cimes 19 (cimes19.fr).
 Requires at least: 6.7
-Version: 1.1.1
+Version: 1.2.0
 License: GPLv3 or later
 
 Ce thème porte l'apparence du site. Ce que fait le site (correctifs de l'agenda Event Post, pastilles d'Actus & sorties,
